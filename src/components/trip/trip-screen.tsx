@@ -42,6 +42,8 @@ import {
   sgtClockSeconds,
   trackTripTap,
   tripTapStep,
+  tripLeaveState,
+  catchableArrivals,
 } from "@/lib/journey/trip-helpers";
 import type { Logged } from "../owner/owner-home";
 import type { DictKey } from "@/lib/i18n";
@@ -412,8 +414,14 @@ export function TripScreen({
     }));
   }, [currentPred, now, currentLine]);
 
-  const nextArrival = currentArrivals[0];
-  const thenArrivals = currentArrivals.slice(1, 3);
+  // Before leaving: the next departure he can still catch (a missed one moves on to the next),
+  // and its train — not the platform's literal next train, which he can't reach from home.
+  const idle = progress.state === "idle";
+  const leave = idle ? tripLeaveState(shownView?.rows ?? [], now) : null;
+  const catchable = useMemo(() => (idle ? catchableArrivals(shownView?.rows ?? [], now) : []), [idle, shownView?.rows, now]);
+  const shownArrivals = catchable.length ? catchable : currentArrivals;
+  const nextArrival = shownArrivals[0];
+  const thenArrivals = shownArrivals.slice(1, 3);
 
   // Transfer train prediction when on board
   const transferInfo = useMemo(() => {
@@ -475,10 +483,6 @@ export function TripScreen({
       catchResult,
     };
   }, [progress.state, currentRideIndex, rides, mine, now, currentRide, journey, shownView?.predictions, locale]);
-
-  // Pre-departure "Leave in m:ss"
-  const firstLeaveRow = shownView?.rows[0];
-  const leaveTimeMs = firstLeaveRow ? firstLeaveRow.leaveAt - now : null;
 
   // Door tip for current leg
   const doorTip = currentRide?.tip ?? primaryAction.doorTip;
@@ -795,8 +799,8 @@ export function TripScreen({
               </p>
             </div>
           ) : (
-            /* D. WAITING / AT PLATFORM / IDLE / BETWEEN TRANSFERS */
-            <div className="space-y-3">
+            /* D. WAITING / AT PLATFORM / IDLE / BETWEEN TRANSFERS (gaps 10px: the ≥ 17px leave row still fits 375×667) */
+            <div className="space-y-2.5">
               {/* Platform Header */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -815,19 +819,19 @@ export function TripScreen({
                 </span>
               </div>
 
-              {/* Pre-departure Leave In Header when idle */}
-              {progress.state === "idle" && leaveTimeMs != null && (
-                <div className="flex items-center justify-between text-sm font-semibold text-accent">
-                  <span>
-                    {leaveTimeMs > 30_000
-                      ? t("trip.now.leaveIn", { time: formatCountdown(leaveTimeMs) })
-                      : leaveTimeMs >= 0
+              {/* Before leaving (one ≥ 17px row): "Leave in m:ss" for the next departure he can still catch */}
+              {leave && (
+                <div className="flex items-baseline justify-between gap-2 text-[17px] font-semibold text-accent" data-leave={leave.kind}>
+                  <span className="tabular" aria-live="off">
+                    {leave.kind === "leave_in"
+                      ? t(leave.missed ? "trip.now.missedLeaveIn" : "trip.now.leaveIn", { time: formatCountdown(leave.ms) })
+                      : leave.kind === "leave_now"
                         ? t("trip.now.leaveNow")
-                        : t("trip.now.missed", { time: nextArrival?.clock ?? "" })}
+                        : t("trip.now.missedOnly")}
                   </span>
-                  {firstLeaveRow && (
-                    <span className="text-xs text-muted font-normal tabular">
-                      {t("trip.now.leaveBy", { time: clock(firstLeaveRow.leaveAt) })}
+                  {leave.kind !== "departed" && (
+                    <span className="text-[15px] text-muted font-normal tabular shrink-0">
+                      {t("trip.now.leaveBy", { time: clock(leave.row.leaveAt) })}
                     </span>
                   )}
                 </div>

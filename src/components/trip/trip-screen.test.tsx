@@ -6,6 +6,7 @@ import type { Leg, TrainSource } from "@/lib/journey/plan";
 import { commuteView, resolveTrip } from "@/lib/journey/commute";
 import type { OwnerJourney } from "@/lib/server/journeys";
 import type { Logged } from "../owner/owner-home";
+import { clock } from "@/lib/format";
 
 const at = (clock: string) => sgtInstant("2026-11-10", clock);
 
@@ -76,10 +77,17 @@ describe("TripScreen (/trip)", () => {
     expect(html).toContain("text-5xl font-black tabular led text-led");
     // Clock time is secondary (≥ 15px)
     expect(html).toContain("text-[17px] font-semibold tabular text-muted");
-    // Next 2 times: "in 10 min · 15:33" (≥ 17px)
+    // Next 2 times: "in 10 min · 15:33" (≥ 17px). Before leaving (v3.2) these are the trains of
+    // the next departures he can still catch from home, not the platform's literal next trains.
     expect(html).toContain("text-[17px] font-semibold tabular led text-muted");
-    expect(html).toContain("in 5 min · 08:35");
-    expect(html).toContain("in 10 min · 08:40");
+    const view = commuteView(sampleJourney.key, sampleLegs, resolveTrip(sampleJourney, [], at("08:30")).progress, timed, at("08:30"));
+    const trains = [...new Set(view.rows.map((r) => r.rides[0].boardAt))];
+    const then = (boardAt: number) => `in ${Math.floor((boardAt - at("08:30")) / 60_000)} min · ${clock(boardAt)}`;
+    expect(html).toContain(then(trains[1]));
+    expect(html).toContain(then(trains[2]));
+    // One ≥ 17px "Leave in m:ss" row with its leave-by.
+    expect(html).toContain('data-leave="leave_in"');
+    expect(html).toContain(`Leave by ${clock(view.rows[0].leaveAt)}`);
     // Door tip (≥ 17px)
     expect(html).toContain("text-[17px] font-medium leading-snug text-led");
     expect(html).toContain("Door 3");
