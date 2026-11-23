@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 let currentHeaders = new Headers();
+const session = vi.hoisted(() => ({ current: null as null | { user: { id: string; email: string; name: string; role: "owner" | "analyst" } } }));
+
+vi.mock("@/lib/auth/server", () => ({ getSession: async () => session.current }));
 
 vi.mock("next/headers", () => ({
   headers: async () => currentHeaders,
@@ -17,6 +20,43 @@ import { AnalyticsProvider } from "@/components/analytics/analytics-provider";
 describe("StationPage (/station/[slug])", () => {
   beforeEach(() => {
     currentHeaders = new Headers();
+    session.current = null;
+  });
+
+  async function render(userType: "visitor" | "owner" | "analyst") {
+    // Inside service hours (10:00 SGT) so every direction shows its boarding buttons.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-18T02:00:00Z"));
+    session.current = userType === "visitor" ? null : { user: { id: "u1", email: "o@example.com", name: "O", role: userType } };
+    const pageEl = await StationPage({ params: Promise.resolve({ slug: "outram-park" }) });
+    const html = renderToStaticMarkup(
+      <I18nProvider locale="en">
+        <AnalyticsProvider locale="en" userType={userType} experiments={{}}>
+          {pageEl}
+        </AnalyticsProvider>
+      </I18nProvider>,
+    );
+    vi.useRealTimers();
+    return html;
+  }
+
+  it("visitors: both ad slots come after the whole board (never between it and the boarding buttons)", async () => {
+    const html = await render("visitor");
+    const lastBoardingButtons = html.lastIndexOf("data-boarding=");
+    const firstAd = html.indexOf("data-ad-placement=");
+    expect(lastBoardingButtons).toBeGreaterThan(0);
+    expect(firstAd).toBeGreaterThan(lastBoardingButtons);
+    expect(html).toContain('data-ad-placement="station"');
+    expect(html).toContain('data-ad-placement="station_sponsored"');
+  });
+
+  it("the owner and analysts never get an ad slot or the Sponsored heading", async () => {
+    for (const who of ["owner", "analyst"] as const) {
+      const html = await render(who);
+      expect(html, who).not.toContain("data-ad-placement");
+      expect(html, who).not.toContain(">Sponsored<");
+      expect(html, who).toContain("data-boarding=");
+    }
   });
 
   it("renders a one-line 13px muted subtitle under station name", async () => {

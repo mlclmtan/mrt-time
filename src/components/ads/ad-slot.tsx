@@ -30,12 +30,22 @@ function adSession(consented: boolean): string {
 
 type W = Window & { adsbygoogle?: unknown[] };
 
+type SlotProps = { placement: AdPlacement; station?: string; className?: string };
+
 /**
  * A reserved-height ad slot (no layout shift). Loads only when near the
  * viewport. AdSense first where configured and consented; house ads fill
  * whatever AdSense leaves unfilled and the dedicated "Sponsored" slot.
+ * The owner and analysts never see a slot at all (no reserved space, no
+ * house-ad request, no impression counted).
  */
-export function AdSlot({ placement, station, className = "" }: { placement: AdPlacement; station?: string; className?: string }) {
+export function AdSlot(props: SlotProps) {
+  const { userType } = useAnalytics();
+  if (userType !== "visitor") return null;
+  return <VisitorAdSlot {...props} />;
+}
+
+function VisitorAdSlot({ placement, station, className = "" }: SlotProps) {
   const { t, locale, href } = useI18n();
   const { consent, userType, track, deviceId } = useAnalytics();
   const box = useRef<HTMLDivElement>(null);
