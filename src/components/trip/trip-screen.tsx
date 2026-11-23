@@ -40,6 +40,8 @@ import {
   getRailNodeStatus,
   primaryActionForTrip,
   sgtClockSeconds,
+  trackTripTap,
+  tripTapStep,
 } from "@/lib/journey/trip-helpers";
 import type { Logged } from "../owner/owner-home";
 import type { DictKey } from "@/lib/i18n";
@@ -247,6 +249,9 @@ export function TripScreen({
     const tapped = nowMs();
     const at = overrideAt ?? tapped;
     const clientId = randomId();
+    // At the tap, before the network (primary and secondary buttons alike).
+    trackTripTap(track, kind, { userType, viewedAt: viewMountedAt.current, at: tapped, surface: "trip" });
+    addBreadcrumb(`tap:${tripTapStep(kind)}`);
 
     const usesPlatform = kind === "board" || kind === "alight" || kind === "at_platform";
     const stationCode = usesPlatform ? primaryAction.station : undefined;
@@ -905,22 +910,7 @@ export function TripScreen({
         {/* ONE FULL-WIDTH PRIMARY BUTTON ≥ 72px */}
         <button
           type="button"
-          onClick={() => {
-            const kind = primaryAction.kind;
-            const step: "at_platform" | "boarded" | "alighted" | "arrived" =
-              kind === "board"
-                ? "boarded"
-                : kind === "alight"
-                  ? "alighted"
-                  : kind === "at_platform"
-                    ? "at_platform"
-                    : "arrived";
-            const journey_type: "owner_saved" | "public" = userType === "owner" ? "owner_saved" : "public";
-            const ms_since_view = Math.max(0, viewMountedAt.current != null ? now - viewMountedAt.current : 0);
-            track("trip_tap", { step, journey_type, ms_since_view });
-            addBreadcrumb(`tap:${step}`);
-            void logTap(kind);
-          }}
+          onClick={() => void logTap(primaryAction.kind)}
           className="btn btn-primary w-full h-[72px] min-h-[72px] text-xl font-bold rounded-2xl shadow-lg ring-4 ring-led/30 flex items-center justify-center gap-3 cursor-pointer"
         >
           <Check size={26} strokeWidth={3} className="shrink-0" />

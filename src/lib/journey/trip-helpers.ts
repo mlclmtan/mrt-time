@@ -4,6 +4,7 @@
  * - Primary button action & label resolution per commute state
  * - Transfer catch train calculation
  * - Seconds-resolution clock formatting for the undo toast
+ * - trip_tap telemetry props, shared by every tap surface
  */
 import { MINUTE, sgtClockSeconds } from "../time";
 import type { Leg } from "./plan";
@@ -254,6 +255,44 @@ export function primaryActionForTrip(
     secondaryKind: state === "idle" && nextRideIndex === 0 ? "at_platform" : undefined,
     secondaryLabelKey: state === "idle" && nextRideIndex === 0 ? "trip.action.platform" : undefined,
   };
+}
+
+/* ---------- trip_tap telemetry (v3.2) ---------- */
+
+export type TripTapStep = "at_platform" | "boarded" | "alighted" | "arrived";
+export type TripTapSurface = "trip" | "home" | "station" | "log";
+export type TripTapProps = { step: TripTapStep; journey_type: "owner_saved" | "public"; ms_since_view: number; surface: TripTapSurface };
+
+/** A tap kind (trip event or boarding button) → the `trip_tap` step. */
+export function tripTapStep(kind: string): TripTapStep {
+  if (kind === "board" || kind === "boarded") return "boarded";
+  if (kind === "alight" || kind === "alighted") return "alighted";
+  if (kind === "at_platform") return "at_platform";
+  return "arrived";
+}
+
+/** `trip_tap` props: a saved journey only on the owner's Trip / Home; ms since the screen opened (0..24 h, whole ms). */
+export function tripTapProps(kind: string, ctx: { userType: string; viewedAt: number | null; at: number; surface: TripTapSurface }): TripTapProps {
+  const owned = ctx.userType === "owner" && (ctx.surface === "trip" || ctx.surface === "home");
+  const since = ctx.viewedAt == null ? 0 : Math.round(ctx.at - ctx.viewedAt);
+  return {
+    step: tripTapStep(kind),
+    journey_type: owned ? "owner_saved" : "public",
+    ms_since_view: Math.min(86_400_000, Math.max(0, since)),
+    surface: ctx.surface,
+  };
+}
+
+/**
+ * Every tap surface calls this at the moment of the tap, BEFORE the network
+ * call (underground the save is queued or fails, the event still counts).
+ */
+export function trackTripTap(
+  track: (name: "trip_tap", props: TripTapProps) => void,
+  kind: string,
+  ctx: { userType: string; viewedAt: number | null; at: number; surface: TripTapSurface },
+) {
+  track("trip_tap", tripTapProps(kind, ctx));
 }
 
 /** Formats milliseconds as "m:ss" (or whole minutes when >= 1 hour). */

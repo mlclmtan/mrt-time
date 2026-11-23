@@ -161,6 +161,7 @@ export function AddReading({ defaultStation, defaultDirection }: { defaultStatio
           <h2 className="text-sm font-semibold text-muted">{t("add.orBoarded")}</h2>
           <BoardingButtons
             key={`b-${picked.station}-${picked.direction}`}
+            surface="log"
             station={picked.station}
             line={picked.line}
             direction={picked.direction}

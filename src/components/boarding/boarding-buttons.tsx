@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LogIn, LogOut, Sparkles } from "lucide-react";
 import {
   MAX_BACKDATE_MIN,
@@ -16,6 +16,7 @@ import { clock, clockSeconds } from "@/lib/format";
 import { MINUTE, nowMs } from "@/lib/time";
 import { useAnalytics } from "../analytics/analytics-provider";
 import { addBreadcrumb } from "@/lib/analytics/health";
+import { trackTripTap } from "@/lib/journey/trip-helpers";
 import { useI18n } from "../i18n";
 import { useTapQueue } from "./tap-queue";
 
@@ -41,7 +42,10 @@ export function BoardingButtons({
   onUndone,
   onScreenSays,
   showScreenSays = false,
+  surface = "station",
 }: {
+  /** For `trip_tap`: a station board (default) or the Log tab. */
+  surface?: "station" | "log";
   station: string;
   line: LineCode;
   direction: string;
@@ -58,6 +62,10 @@ export function BoardingButtons({
   const owner = userType === "owner";
   const maxBack = owner ? MAX_BACKDATE_MIN : PUBLIC_MAX_BACKDATE_MIN;
   const queue = useTapQueue();
+  const viewedAt = useRef<number | null>(null);
+  useEffect(() => {
+    viewedAt.current ??= Date.now();
+  }, []);
 
   const savedUntil = status.kind === "saved" ? status.until : 0;
   useEffect(() => {
@@ -89,6 +97,8 @@ export function BoardingButtons({
   async function log(kind: SightingKindInput) {
     addBreadcrumb(`tap:${kind}`);
     const tapped = nowMs();
+    // At the tap, before the network: a queued (underground) or failed save still counts.
+    trackTripTap(track, kind, { userType, viewedAt: viewedAt.current, at: tapped, surface });
     await save(kind, tapped, tapped, "now");
   }
 

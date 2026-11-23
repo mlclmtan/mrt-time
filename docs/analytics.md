@@ -34,7 +34,7 @@ Consent cookie `mrt_consent` = `v1.a<0|1>.m<0|1>.<unix-seconds>` (365 days). Mis
 
 | Consent state | First-party (`event_log`) | GA4 / GTM | Meta Pixel + CAPI | Clarity, Vercel |
 |---|---|---|---|---|
-| None / undecided / rejected all | Proxy writes one `page_view` per HTML/RSC request: `aggregate_only=true`, `origin=server`, no device/session id, `page_type=other`. Client `track()` sends nothing. | Not loaded | Not loaded / not sent | Not loaded |
+| None / undecided / rejected all | Proxy writes one `page_view` per HTML/RSC request: `aggregate_only=true`, `origin=server`, no device/session id, `page_type=other`. Client `track()` sends only `CONSENT_FREE_EVENTS` (health events + `trip_tap`, `tap_correction`, `tap_undo`; v3.2), stored `aggregate_only=true` with no device/session id. | Not loaded | Not loaded / not sent | Not loaded |
 | Marketing only | Client events stored `aggregate_only=true` (device/session id stripped server-side) | GTM loads (if `NEXT_PUBLIC_GTM_ID`) with `analytics_storage=denied`; gtag fallback loads only the Ads id | Pixel loads; CAPI forwards mapped events | Not loaded |
 | Analytics only | Full rows with device + session id | GTM, or gtag with `G-…` | Not loaded / not sent | Loaded |
 | Both | Full rows | Loaded | Loaded + CAPI | Loaded |
@@ -110,9 +110,9 @@ All props are enums, bounded numbers/booleans or slug-like tokens (`slug` = `^[a
 | `unclean_exit` | `breadcrumbs` (array of max 20 tokens), `visible` (bool) | **First-party only.** Sent on page load if previous session did not cleanly exit via `pagehide` while visible (`health.ts`). |
 | `long_tasks` | `count` (int), `max_ms` (float), `route` | **First-party only.** Main-thread jank observed via PerformanceObserver on hide/unload (`health.ts`). |
 | `tap_queue` | `action` (`queued\|flushed\|failed\|dropped`), `count` (int), `oldest_age_s` (float) | **First-party only.** Offline tap queue operations (`tap-queue.tsx`). |
-| `trip_tap` | `step` (`at_platform\|boarded\|alighted\|arrived`), `journey_type` (`owner_saved\|public`), `ms_since_view` (int) | Trip screen primary button tap (`trip-screen.tsx`). |
-| `tap_correction` | `minutes` (-1 \| -2 \| -5) | Toast "Wrong time?" minute correction on Trip screen, station board, or owner home. |
-| `tap_undo` | — | Toast "Undo" tap on Trip screen, station board, or owner home. |
+| `trip_tap` | `step` (`at_platform\|boarded\|alighted\|arrived`), `journey_type` (`owner_saved` on the owner's Trip/Home, else `public`), `ms_since_view` (int), `surface?` (`trip\|home\|station\|log`, v3.2) | Every tap surface at the moment of the tap, before the network call (`trackTripTap()` in `trip-helpers.ts`): Trip primary + secondary buttons, owner Home, station-board and Log-tab "I boarded" / "Got off". **Consent-free** (aggregate-only without consent; GA4 only with consent; never Meta). |
+| `tap_correction` | `minutes` (-1 \| -2 \| -5) | Toast "Wrong time?" minute correction on Trip screen, station board, or owner home. **Consent-free** like `trip_tap`. |
+| `tap_undo` | — | Toast "Undo" tap on Trip screen, station board, or owner home. **Consent-free** like `trip_tap`. |
 | `tab_nav` | `from`, `to` (tab keys) | Bottom tab bar navigation (`tab-bar.tsx`). |
 | `station_pin` | `action` (`pin\|unpin`), `station?` (slug — **owner only**; dropped for visitors) | Station pin toggle on `/stations` list (`stations-list.tsx`). |
 | `station_sort` | `mode` (`frequent\|near\|az\|line`) | Segmented sort control on `/stations` list (`stations-list.tsx`). |

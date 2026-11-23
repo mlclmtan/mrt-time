@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { onCLS, onINP, onLCP, onTTFB, type Metric } from "web-vitals";
-import { isFirstPartyOnly, validateEvent, type EventName, type EventProps } from "@/lib/analytics/events";
+import { shouldSend, validateEvent, type EventName, type EventProps } from "@/lib/analytics/events";
 import { consentModeSignals, type Consent } from "@/lib/analytics/consent";
 import { GA4_DIMENSIONS, ga4Params, metaEventFor, privacyProps, type UserType } from "@/lib/analytics/mapping";
 import { tagIdsFromEnv } from "@/lib/analytics/scripts";
@@ -76,9 +76,9 @@ export function AnalyticsProvider({
       // Visitors: no station on boarded / got off / GPS events (never station + device together).
       const checked = validateEvent(name, privacyProps(name, props as Record<string, unknown>, userType) as EventProps<typeof name>);
       if (!checked.ok) return;
-      const isHealth = isFirstPartyOnly(name);
-      const any = c.analytics || c.marketing;
-      if (!any && !isHealth) return; // the proxy counts anonymous page hits server-side
+      // No consent: only health + tap events, aggregate-only (the proxy counts anonymous page hits server-side).
+      const allowed = shouldSend(name, c);
+      if (!allowed.firstParty) return;
       const eventId = randomId();
       const route = `${location.pathname}`;
       const standalone = isStandalone();
@@ -101,16 +101,14 @@ export function AnalyticsProvider({
         fbp: cookieValue("_fbp"),
         fbc: cookieValue("_fbc"),
       });
-      // First-party only health events are NEVER sent to GA4 or Meta.
-      if (isHealth) return;
+      // First-party only health events, and anything without consent, NEVER go to GA4 or Meta.
+      if (!allowed.thirdParty) return;
       const w = window as W;
       const params = ga4Params(name, checked.props, { language: locale, standalone, userType, experiments, kolHandle, campaign: utm.current?.campaign });
-      if (c.analytics || c.marketing) {
-        // Reset every dimension so values never carry over between GTM events.
-        const cleared = Object.fromEntries(GA4_DIMENSIONS.map((d) => [d, undefined]));
-        if (IDS.gtmId) w.dataLayer?.push({ ...cleared, event: name, ...params });
-        else w.gtag?.("event", name, params);
-      }
+      // Reset every dimension so values never carry over between GTM events.
+      const cleared = Object.fromEntries(GA4_DIMENSIONS.map((d) => [d, undefined]));
+      if (IDS.gtmId) w.dataLayer?.push({ ...cleared, event: name, ...params });
+      else w.gtag?.("event", name, params);
       // Owner/analyst traffic never goes to ad platforms.
       const meta = c.marketing && userType === "visitor" ? metaEventFor(name, checked.props) : null;
       if (meta && w.fbq) w.fbq(meta.custom ? "trackCustom" : "track", meta.event, meta.data, { eventID: eventId });
