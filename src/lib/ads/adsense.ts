@@ -42,7 +42,7 @@ export function adsTxtLine(client: string | undefined): string | null {
   return `google.com, ${cfg.client.replace(/^ca-/, "")}, DIRECT, ${GOOGLE_ADS_TXT_CERT}`;
 }
 
-export type AdSenseScript = { id: string; src?: string; inline?: string };
+export type AdSenseScript = { id: string; src?: string; inline?: string; lazy?: boolean };
 
 /**
  * Consent Mode v2 basic: nothing loads until consent. Any consent loads the
@@ -61,7 +61,8 @@ export function adSenseScripts(
   if (!consent.analytics && !consent.marketing) return [];
   const out: AdSenseScript[] = [];
   if (!consent.marketing) out.push({ id: "adsense-npa", inline: "(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=1;" });
-  out.push({ id: "adsense", src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${cfg.client}` });
+  // The library (heavy) loads when the page is idle; slots queue on window.adsbygoogle until then.
+  out.push({ id: "adsense", src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${cfg.client}`, lazy: true });
   return out;
 }
 

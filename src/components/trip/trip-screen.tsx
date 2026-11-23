@@ -633,7 +633,7 @@ export function TripScreen({
 
       {/* 2. MIDDLE "NOW" CARD FOR CURRENT PLATFORM */}
       <div className="flex-1 min-h-0 flex flex-col my-1 sm:my-2">
-        <div className="panel rise p-3.5 sm:p-4 rounded-2xl flex flex-col justify-between border border-line flex-1 min-h-0">
+        <div className="panel p-3.5 sm:p-4 rounded-2xl flex flex-col justify-between border border-line flex-1 min-h-0">
           {/* A. If ON BOARD a leg with a transfer: SHOW ARRIVAL + TRANSFER BOARD */}
           {progress.state === "on_board" && transferInfo ? (
             <div className="space-y-3">

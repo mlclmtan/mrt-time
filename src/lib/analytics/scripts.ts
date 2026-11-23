@@ -15,7 +15,14 @@ export type TagIds = {
   /** AdSense publisher client, ca-pub-… */
   adsenseClient?: string;
 };
-export type ScriptDescriptor = { id: string; src?: string; inline?: string };
+/**
+ * `lazy`: load once the page is idle after `load` (next/script lazyOnload),
+ * never competing with first paint / hydration. Only for tags nothing calls
+ * before they load (queue-based: AdSense library, Clarity); the consent
+ * bootstrap, GTM/gtag and the Meta stub stay early because track() pushes
+ * page_view into their queues on mount.
+ */
+export type ScriptDescriptor = { id: string; src?: string; inline?: string; lazy?: boolean };
 
 const PATTERNS: Record<keyof TagIds, RegExp> = {
   gtmId: /^GTM-[A-Z0-9]{4,12}$/,
@@ -96,6 +103,7 @@ export function thirdPartyScripts(
   if (ids.clarityId && consent.analytics)
     out.push({
       id: "clarity",
+      lazy: true,
       inline:
         `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};` +
         `t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];` +

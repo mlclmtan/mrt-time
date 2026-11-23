@@ -6,7 +6,7 @@ import { ConsentSettings } from "@/components/analytics/consent-banner";
 import { VersionFooter } from "@/components/version-footer";
 import { LanguageSwitch } from "@/components/language-switch";
 import { OwnerSettings } from "@/components/owner/owner-settings";
-import { FeedbackLink } from "@/components/voc/feedback-widget";
+import { FeedbackLink } from "@/components/voc/feedback-link";
 import { MoreSection } from "@/components/more-links";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };

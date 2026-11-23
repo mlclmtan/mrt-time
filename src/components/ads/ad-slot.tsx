@@ -9,8 +9,8 @@ import { useI18n } from "../i18n";
 import { HouseAd, type HouseAdData } from "./house-ad";
 
 const ADSENSE = adSenseFromEnv();
-/** How long AdSense gets to fill before house ads take the slot. */
-const ADSENSE_FILL_MS = 2500;
+/** Longest AdSense gets (library load on idle + fill) before house ads take the slot; "unfilled" falls back at once. */
+const ADSENSE_MAX_WAIT_MS = 8000;
 const VIEWABLE_MS = 1000;
 
 type Served = HouseAdData & { campaign: string; campaignId: number };
@@ -99,13 +99,18 @@ function VisitorAdSlot({ placement, station, className = "" }: SlotProps) {
       const w = window as W;
       (w.adsbygoogle = w.adsbygoogle || []).push({});
     } catch {}
-    const id = setTimeout(() => {
-      if (ins.current?.getAttribute("data-ad-status") !== "filled") {
+    // The library loads on idle (lazyOnload): wait for its verdict ("filled" / "unfilled") rather than a fixed time.
+    const started = Date.now();
+    const id = setInterval(() => {
+      const status = ins.current?.getAttribute("data-ad-status");
+      if (status === "filled") return clearInterval(id);
+      if (status === "unfilled" || Date.now() - started > ADSENSE_MAX_WAIT_MS) {
+        clearInterval(id);
         setAdsenseMissed(true);
         setMode({ kind: "waiting" });
       }
-    }, ADSENSE_FILL_MS);
-    return () => clearTimeout(id);
+    }, 250);
+    return () => clearInterval(id);
   }, [adsenseSlot]);
 
   const ad = mode.kind === "house" ? mode.ad : null;

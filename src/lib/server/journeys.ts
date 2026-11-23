@@ -141,14 +141,29 @@ export async function planJourney(legs: Leg[], mode: PlanMode, at: number, opts:
 }
 
 /**
+ * Every prediction input a journey needs (fresh: the owner's own taps show
+ * at once). Depends only on the legs, so /trip starts it in parallel with
+ * reading today's taps. Null when the database fails.
+ */
+export function journeyPredictionData(journey: OwnerJourney, now: number): Promise<PredictionData | null> {
+  const rides = ridesOf(journey.legs);
+  return predictionData([...new Set(rides.map((r) => r.from))], [...new Set(rides.map((r) => r.line))], now, { fresh: true }).catch(() => null);
+}
+
+/**
  * Owner Home: next departures + "leave now" for the remaining legs of a
  * journey. Reads observations fresh every call, so a reading saved a
  * moment ago becomes the same-day anchor immediately.
  */
-export async function commuteFor(journey: OwnerJourney, progress: CommuteProgress, now: number): Promise<CommuteView> {
-  // Load predictions for all rides in the journey so transfer platforms are known.
+export async function commuteFor(
+  journey: OwnerJourney,
+  progress: CommuteProgress,
+  now: number,
+  opts: { data?: Promise<PredictionData | null> } = {},
+): Promise<CommuteView> {
+  // Predictions for all rides in the journey so transfer platforms are known (maybe already loading).
   const allRides = ridesOf(journey.legs);
-  const data = await predictionData([...new Set(allRides.map((r) => r.from))], [...new Set(allRides.map((r) => r.line))], now, { fresh: true }).catch(() => null);
+  const data = await (opts.data ?? journeyPredictionData(journey, now));
   const source = data ? sourceFor(data) : predictionSource([], undefined);
   const view = commuteView(journey.key, journey.legs, progress, source, now);
   if (data) {

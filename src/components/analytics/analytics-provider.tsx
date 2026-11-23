@@ -47,18 +47,28 @@ type W = Window & {
 
 const IDS = tagIdsFromEnv();
 
+/** Before the cookie is known (renders without the server value): nothing granted, no banner. */
+const UNKNOWN_CONSENT: Consent = { analytics: false, marketing: false, decided: true };
+
 export function AnalyticsProvider({
   children,
   locale,
   userType,
   experiments,
+  initialConsent = UNKNOWN_CONSENT,
 }: {
   children: React.ReactNode;
   locale: Locale;
   userType: UserType;
   experiments: Record<string, string>;
+  /**
+   * The consent cookie as the server read it (layout.tsx), so a first-time
+   * visitor's consent sheet is in the server HTML (first paint) instead of
+   * appearing after hydration.
+   */
+  initialConsent?: Consent;
 }) {
-  const [consent, setConsentState] = useState<Consent>({ analytics: false, marketing: false, decided: true });
+  const [consent, setConsentState] = useState<Consent>(initialConsent);
   const utm = useRef<Utm | null>(null);
   const kol = useRef<string | null>(null);
   const consentRef = useRef(consent);

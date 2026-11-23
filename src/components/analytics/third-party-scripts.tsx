@@ -21,9 +21,9 @@ export function ThirdPartyScripts({
     <>
       {scripts.map((s) =>
         s.src ? (
-          <Script key={s.id} id={s.id} src={s.src} strategy="afterInteractive" />
+          <Script key={s.id} id={s.id} src={s.src} strategy={s.lazy ? "lazyOnload" : "afterInteractive"} />
         ) : (
-          <Script key={s.id} id={s.id} strategy="afterInteractive">
+          <Script key={s.id} id={s.id} strategy={s.lazy ? "lazyOnload" : "afterInteractive"}>
             {s.inline}
           </Script>
         ),

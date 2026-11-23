@@ -40,7 +40,8 @@ export function Landing({ locale, t, variant }: { locale: Locale; t: T; variant:
   return (
     <div className="space-y-10 pt-6">
       <ExposureTracker experiment="landing_hero" variant={variant} />
-      <section className="rise space-y-4">
+      {/* The LCP block: painted straight from the server HTML (no fade-in from opacity 0). */}
+      <section className="space-y-4">
         <p className="led text-sm">EW17 → TE19 · 3 min</p>
         <h1 className="text-4xl leading-tight font-bold tracking-tight sm:text-5xl">{t(countdown ? "hero.countdown.title" : "hero.control.title")}</h1>
         <p className="max-w-2xl text-lg text-muted">{t("hero.sub")}</p>

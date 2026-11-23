@@ -4,7 +4,7 @@ import { localePath } from "@/lib/i18n";
 import { LanguageSwitch } from "./language-switch";
 import { UpdateBanner, VersionTag } from "./update-banner";
 import { BrandMark } from "./brand-mark";
-import { FeedbackLink } from "./voc/feedback-widget";
+import { FeedbackLink } from "./voc/feedback-link";
 
 export { AppMain } from "./app-main";
 

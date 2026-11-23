@@ -10,6 +10,7 @@ import { clearAdCatalog } from "@/lib/server/ads";
 import { buildCampaignUrl, utmToken } from "@/lib/analytics/utm";
 import { ENGINE_SETTING_KEY, clearWindowsCache } from "@/lib/server/observations";
 import { clearPredictionCache } from "@/lib/server/prediction-cache";
+import { clearExperimentsCache } from "@/lib/server/experiments";
 import { appUrl } from "@/lib/seo";
 import { parseWindows } from "@/lib/server/admin";
 
@@ -123,6 +124,7 @@ export async function saveExperiment(formData: FormData) {
     .insert(experiment)
     .values({ key, name: name || key, variants, active })
     .onConflictDoUpdate({ target: experiment.key, set: { name: name || key, variants, active } });
+  clearExperimentsCache();
   revalidatePath("/admin/experiments");
 }
 

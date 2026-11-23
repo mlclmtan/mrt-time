@@ -5,18 +5,9 @@ import { FEEDBACK_CATEGORIES } from "@/lib/analytics/events";
 import { useAnalytics } from "../analytics/analytics-provider";
 import { useI18n } from "../i18n";
 
-/** Window event that opens the feedback form (footer / Settings link). */
-export const OPEN_FEEDBACK_EVENT = "mrt:feedback";
+import { OPEN_FEEDBACK_EVENT } from "./feedback-link";
 
-/** "Feedback" as a plain link (footer, Settings): opens the same form. */
-export function FeedbackLink({ className }: { className?: string }) {
-  const { t } = useI18n();
-  return (
-    <button type="button" className={className ?? "underline"} onClick={() => window.dispatchEvent(new Event(OPEN_FEEDBACK_EVENT))}>
-      {t("feedback.cta")}
-    </button>
-  );
-}
+export { FeedbackLink, OPEN_FEEDBACK_EVENT } from "./feedback-link";
 
 /**
  * Rating + category + optional text. Text goes to Neon only; analytics gets
@@ -24,10 +15,11 @@ export function FeedbackLink({ className }: { className?: string }) {
  * first board-entry input on station pages at 393×852): the form opens
  * from the footer and Settings (`FeedbackLink`).
  */
-export function FeedbackWidget() {
+/** `startOpen`: the link was tapped before this (idle-loaded) form was mounted. */
+export function FeedbackWidget({ startOpen = false }: { startOpen?: boolean } = {}) {
   const { t, locale } = useI18n();
   const { track, deviceId } = useAnalytics();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const [rating, setRating] = useState(0);
   const [category, setCategory] = useState<(typeof FEEDBACK_CATEGORIES)[number]>("accuracy");
   const [text, setText] = useState("");

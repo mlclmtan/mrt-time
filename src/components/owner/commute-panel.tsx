@@ -128,7 +128,7 @@ export function CommutePanel({
         </p>
       )}
 
-      <section aria-labelledby="leave-now" className="panel rise p-4">
+      <section aria-labelledby="leave-now" className="panel p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="leave-now" className="font-semibold tabular" aria-live="off">
             {idle ? leaveHeader(t, rows, now) : t("commute.continueNow")}

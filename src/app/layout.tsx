@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import "./globals.css";
+import { CONSENT_COOKIE, parseConsent } from "@/lib/analytics/consent";
 import { getLocale } from "@/lib/i18n/server";
 import { htmlLang, makeT } from "@/lib/i18n";
 import { getSession } from "@/lib/auth/server";
@@ -11,8 +13,7 @@ import { ConsentBanner } from "@/components/analytics/consent-banner";
 import { PwaRegistration } from "@/components/pwa-registration";
 import { SiteHeader, SiteFooter, AppMain } from "@/components/shell";
 import { TabBar } from "@/components/tab-bar";
-import { FeedbackWidget } from "@/components/voc/feedback-widget";
-import { NpsPrompt } from "@/components/voc/nps-prompt";
+import { IdleWidgets } from "@/components/voc/idle-widgets";
 import { InstallPrompt } from "@/components/install-prompt";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,13 +43,14 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [locale, session, experiments] = await Promise.all([getLocale(), getSession(), experimentAssignments()]);
+  const [locale, session, experiments, cookieStore] = await Promise.all([getLocale(), getSession(), experimentAssignments(), cookies()]);
   const userType = session?.user.role ?? "visitor";
+  const initialConsent = parseConsent(cookieStore.get(CONSENT_COOKIE)?.value);
   return (
     <html lang={htmlLang(locale)}>
       <body data-clarity-mask="True">
         <I18nProvider locale={locale}>
-          <AnalyticsProvider locale={locale} userType={userType} experiments={experiments}>
+          <AnalyticsProvider locale={locale} userType={userType} experiments={experiments} initialConsent={initialConsent}>
             <PwaRegistration />
             <div className="relative mx-auto flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden">
               <SiteHeader signedIn={!!session} />
@@ -60,8 +62,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <TabBar role={session?.user.role ?? null} />
             </div>
             <InstallPrompt />
-            <FeedbackWidget />
-            <NpsPrompt />
+            {/* Feedback form and NPS prompt load once the page is idle (smaller first bundle). */}
+            <IdleWidgets />
           </AnalyticsProvider>
         </I18nProvider>
       </body>

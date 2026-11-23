@@ -38,7 +38,7 @@ export default async function KolLanding({ params, searchParams }: { params: Pro
           }}
         />
       )}
-      <section className="rise space-y-3">
+      <section className="space-y-3">
         <p className="led text-sm">MRT Time × {creator.displayName}</p>
         <h1 className="text-4xl font-bold">{t("kol.welcome", { name: creator.displayName })}</h1>
         <p className="text-muted">{t("hero.sub")}</p>
