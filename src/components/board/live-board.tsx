@@ -177,7 +177,7 @@ export function LiveBoard({ slug, initial }: { slug: string; initial: Payload })
           type="button"
           onClick={() => void refresh()}
           disabled={refreshing}
-          className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 font-semibold disabled:opacity-60"
+          className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-line px-3.5 font-semibold disabled:opacity-60"
         >
           <RefreshCw size={12} aria-hidden className={refreshing ? "animate-spin" : undefined} /> {t("board.refresh")}
         </button>
@@ -375,7 +375,7 @@ function DirectionRow({
                 onClick={() => setScreenOpen(false)}
                 className="min-h-[44px] px-3 text-xs text-muted hover:text-foreground active:scale-95 flex items-center"
               >
-                {locale === "zh-Hant" ? "取消" : "Cancel"}
+                {t("common.cancel")}
               </button>
             </div>
           )}

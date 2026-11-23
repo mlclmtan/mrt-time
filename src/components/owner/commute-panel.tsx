@@ -18,7 +18,7 @@ function countdown(ms: number) {
 function LineChip({ line }: { line: string }) {
   const color = LINES[line as keyof typeof LINES]?.color ?? "#888";
   return (
-    <span className="chip shrink-0 px-1.5 text-[10px] text-white" style={{ background: color }}>
+    <span className="chip shrink-0 px-1.5 text-xs text-white" style={{ background: color }}>
       {line}
     </span>
   );

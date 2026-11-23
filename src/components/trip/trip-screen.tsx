@@ -546,12 +546,12 @@ export function TripScreen({
               </span>
             )}
             {!isRevalidating && snapshotSavedAt && ageLabel(snapshotSavedAt, now, locale) && (
-              <span className="chip bg-warn/15 text-warn text-[11px] px-2 py-0.5">
+              <span className="chip bg-warn/15 text-warn text-xs px-2 py-0.5">
                 {ageLabel(snapshotSavedAt, now, locale)}
               </span>
             )}
             {staleAt && (
-              <span className="chip bg-warn/15 text-warn text-[11px] px-2 py-0.5">
+              <span className="chip bg-warn/15 text-warn text-xs px-2 py-0.5">
                 {t("trip.now.offline", { time: clock(staleAt) })}
               </span>
             )}
@@ -603,14 +603,14 @@ export function TripScreen({
                       {status === "done" && <Check size={9} strokeWidth={3} />}
                     </div>
                     <span
-                      className="chip text-[9px] font-bold text-white rounded px-1 leading-tight"
+                      className="chip text-xs font-bold text-white rounded px-1 leading-tight"
                       style={{ background: lineColor }}
                     >
                       {node.code}
                     </span>
                   </div>
                   <span
-                    className={`text-[10px] mt-0.5 truncate max-w-[70px] ${
+                    className={`text-xs leading-tight mt-0.5 truncate max-w-[76px] ${
                       status === "current" ? "font-bold text-foreground" : "text-muted"
                     }`}
                   >
@@ -671,7 +671,7 @@ export function TripScreen({
                 <div className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-1.5">
                     <span
-                      className="chip px-1 text-[10px] font-bold text-white rounded"
+                      className="chip px-1 text-xs font-bold text-white rounded"
                       style={{ background: LINES[transferInfo.line as LineCode]?.color }}
                     >
                       {transferInfo.line}
@@ -680,7 +680,7 @@ export function TripScreen({
                       {transferInfo.platformCode} → {transferInfo.destination}
                     </span>
                   </div>
-                  <span className="text-muted text-[11px]">
+                  <span className="text-muted text-xs">
                     {t("trip.now.transferWalk", {
                       min: transferInfo.transferMin,
                       platform: transferInfo.platformCode,
@@ -712,7 +712,7 @@ export function TripScreen({
                           {train.clock}
                         </span>
                         <span
-                          className={`text-[11px] font-semibold mt-0.5 ${
+                          className={`text-xs font-semibold mt-0.5 ${
                             isTarget
                               ? "text-go font-bold"
                               : isMissed
@@ -1013,7 +1013,7 @@ export function TripScreen({
                 type="button"
                 onClick={() => setScreenSaysOpen(false)}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center text-muted hover:text-foreground"
-                aria-label="Close"
+                aria-label={t("common.close")}
               >
                 <X size={20} />
               </button>
@@ -1055,7 +1055,7 @@ export function TripScreen({
                 type="button"
                 onClick={() => setWrongTimeOpen(false)}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center text-muted hover:text-foreground"
-                aria-label="Close"
+                aria-label={t("common.close")}
               >
                 <X size={20} />
               </button>

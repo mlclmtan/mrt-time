@@ -13,7 +13,7 @@ export function LanguageSwitch() {
     window.location.href = localePath(next, path) + window.location.search;
   };
   return (
-    <button type="button" onClick={switchTo} aria-label={t("lang.label")} className="rounded-full border border-line px-3 py-1 text-sm">
+    <button type="button" onClick={switchTo} aria-label={t("lang.label")} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-line px-3 text-sm">
       {t("lang.switch")}
     </button>
   );

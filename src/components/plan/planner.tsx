@@ -186,7 +186,7 @@ export function Planner({
           </div>
         </fieldset>
         <label className="text-sm text-muted">
-          {t("plan.time")} <span className="text-[11px]">(SGT)</span>
+          {t("plan.time")} <span className="text-xs">(SGT)</span>
           <span className="mt-1 flex gap-2">
             <input type="time" className="field" value={time} onChange={(e) => edit(setTime)(e.target.value)} />
             <button type="button" className="btn btn-secondary shrink-0 px-3 py-2 text-sm" onClick={setNowTime}>

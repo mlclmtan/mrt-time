@@ -66,7 +66,7 @@ export function NpsPrompt() {
                 </button>
               ))}
             </div>
-            <div className="flex justify-between text-[10px] text-muted">
+            <div className="flex justify-between text-xs text-muted">
               <span>{t("nps.low")}</span>
               <span>{t("nps.high")}</span>
             </div>

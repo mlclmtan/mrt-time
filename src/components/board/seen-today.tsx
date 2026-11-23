@@ -14,8 +14,9 @@ export function SeenToday({ trains }: { trains: SeenTrain[] }) {
   const { t, locale } = useI18n();
   if (!trains?.length) return null;
   return (
-    <details className="mt-2 text-sm">
-      <summary className="cursor-pointer text-muted">{t("seen.title", { n: trains.length })}</summary>
+    <details className="mt-0.5 text-sm">
+      {/* 44px tall tap target (20px line + 24px padding). */}
+      <summary className="cursor-pointer py-3 leading-5 text-muted">{t("seen.title", { n: trains.length })}</summary>
       <ul className="mt-2 space-y-1">
         {trains.map((s) => {
           if (s.how === "seen")

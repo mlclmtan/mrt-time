@@ -114,7 +114,7 @@ export function TripTimeline({ events, onChanged }: { events: TimelineItem[]; on
                     <span className="led tabular w-12">{clock(e.at)}</span>
                     <span className="font-semibold">{t(kindLabel(e.kind))}</span>
                     {platform && (
-                      <span className="chip text-[10px] text-white" style={{ background: LINES[platform.line].color }}>
+                      <span className="chip text-xs text-white" style={{ background: LINES[platform.line].color }}>
                         {platform.code}
                       </span>
                     )}

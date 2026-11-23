@@ -180,7 +180,7 @@ function VisitorAdSlot({ placement, station, className = "" }: SlotProps) {
       {ad && <HouseAd ad={ad} locale={locale} onClick={() => (track("ad_click", params!), flush())} />}
       {mode.kind === "none" && (
         <Link href={href("/media-kit")} className="panel flex h-full w-full max-w-sm flex-col items-center justify-center gap-1 p-4 text-center text-sm text-muted">
-          <span className="text-[10px] tracking-wide uppercase">{t("ads.label")}</span>
+          <span className="text-xs tracking-wide uppercase">{t("ads.label")}</span>
           <span className="font-semibold text-ink">{t("ads.yourAdHere")}</span>
           <span>{t("ads.mediaKit")}</span>
         </Link>
