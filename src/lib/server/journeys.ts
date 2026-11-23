@@ -108,13 +108,13 @@ function ridesOf(legs: Leg[]) {
 }
 
 /** `detail`: the owner sees how trains are known; the public planner gets "seen" reasons only (predict/privacy.ts). */
-export async function planJourney(legs: Leg[], mode: PlanMode, at: number, opts: { detail?: boolean } = {}): Promise<PlanResponse> {
+export async function planJourney(legs: Leg[], mode: PlanMode, at: number, opts: { detail?: boolean; fresh?: boolean } = {}): Promise<PlanResponse> {
   const rides = ridesOf(legs);
   const codes = [...new Set(rides.map((r) => r.from))];
   const lines = [...new Set(rides.map((r) => r.line))];
   const [data, forecast, alerts] = await Promise.all([
     // The owner's plans read fresh (own taps at once); public plans share the 15 s read cache.
-    predictionData(codes, lines, at, { fresh: Boolean(opts.detail) }),
+    predictionData(codes, lines, at, { fresh: Boolean(opts.detail || opts.fresh) }),
     twoHourForecast(),
     lineAlerts().catch(() => null),
   ]);
