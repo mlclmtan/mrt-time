@@ -92,7 +92,7 @@ describe("station board: the next three times on phones", () => {
     );
     const compact = /<div[^>]*data-then-compact[^>]*>[\s\S]*?<\/div>/.exec(html)?.[0] ?? "";
     expect(compact).toContain("sm:hidden");
-    expect(compact).toContain("10:06 · 10:11");
+    expect(compact.replace(/<[^>]+>|<!-- -->/g, "")).toContain("10:06 · 10:11");
     expect(compact).toContain("text-[17px]");
   });
 });

@@ -98,10 +98,15 @@ export function DirectionTimes({
             <div className="flex items-baseline gap-1.5 shrink-0 sm:hidden" data-then-compact>
               <span className="text-xs tracking-wider text-muted uppercase shrink-0">{t("board.then")}</span>
               <span className="tabular text-[17px] font-semibold text-muted opacity-90">
-                {rest
-                  .slice(0, 2)
-                  .map((a) => `${approx(a)}${a.clock}`)
-                  .join(" · ")}
+                {rest.slice(0, 2).map((a, i) => (
+                  <span key={a.at}>
+                    {i > 0 && " · "}
+                    {approx(a)}
+                    {a.clock}
+                    {/* Every ≈ time carries its ± (same rule as the full form). */}
+                    {a.plusMinus != null && <span className="ml-0.5 text-xs font-normal text-muted">{plusMinusText(t, a.plusMinus)}</span>}
+                  </span>
+                ))}
               </span>
             </div>
           )}
