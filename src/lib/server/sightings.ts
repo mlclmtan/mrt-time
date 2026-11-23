@@ -15,6 +15,7 @@ import { sightingApprovalStatus } from "../predict/readings";
 import type { ReadingSource, ReadingStatus } from "../predict";
 import { DAY, HOUR, MINUTE } from "../time";
 import { HISTORY_DAYS, observationStore } from "./observations";
+import { cachedRead, clearPredictionCache, setKey } from "./prediction-cache";
 
 /** The owner's "I boarded" / "Got off" may be moved back at most 12 h. */
 export const MAX_BACKDATE_MS = 12 * HOUR;
@@ -22,7 +23,25 @@ export const MAX_BACKDATE_MS = 12 * HOUR;
 export const PUBLIC_MAX_BACKDATE_MS = 30 * MINUTE;
 const SLACK_MS = 2 * MINUTE;
 
-type Row = typeof trainSighting.$inferSelect;
+/** Only the columns prediction uses (no device id). */
+export const sightingColumns = {
+  id: trainSighting.id,
+  station: trainSighting.station,
+  line: trainSighting.line,
+  direction: trainSighting.direction,
+  at: trainSighting.at,
+  kind: trainSighting.kind,
+  source: trainSighting.source,
+  status: trainSighting.status,
+  destination: trainSighting.destination,
+  tripEventId: trainSighting.tripEventId,
+  errorMin: trainSighting.errorMin,
+  createdAt: trainSighting.createdAt,
+  editedAt: trainSighting.editedAt,
+  userId: trainSighting.userId,
+  ipHash: trainSighting.ipHash,
+};
+type Row = Pick<typeof trainSighting.$inferSelect, keyof typeof sightingColumns>;
 export function toSighting(r: Row): TrainSighting {
   return {
     id: r.id,
@@ -53,7 +72,7 @@ export function sightingStore(db: Pick<Db, "select">) {
     async forLines(lines: string[], now: number): Promise<TrainSighting[]> {
       if (!lines.length) return [];
       const rows = await db
-        .select()
+        .select(sightingColumns)
         .from(trainSighting)
         .where(and(inArray(trainSighting.line, lines), usable, gte(trainSighting.at, new Date(now - HISTORY_DAYS * DAY))))
         .orderBy(desc(trainSighting.at))
@@ -63,7 +82,7 @@ export function sightingStore(db: Pick<Db, "select">) {
     /** Sightings on one line/direction within ±window of an instant (moderation). */
     async near(line: string, direction: string, at: number, windowMs: number): Promise<TrainSighting[]> {
       const rows = await db
-        .select()
+        .select(sightingColumns)
         .from(trainSighting)
         .where(
           and(
@@ -80,9 +99,11 @@ export function sightingStore(db: Pick<Db, "select">) {
   };
 }
 
-export async function loadSightings(lines: string[], now: number): Promise<TrainSighting[]> {
+/** Shared for 15 s around now unless `fresh` (prediction-cache.ts). The array is shared: never mutate it. */
+export async function loadSightings(lines: string[], now: number, opts: { fresh?: boolean } = {}): Promise<TrainSighting[]> {
   if (!dbConfigured()) return [];
-  return sightingStore(getDb()).forLines(lines, now).catch(() => []);
+  const store = sightingStore(getDb());
+  return cachedRead(`sight:l:${setKey(lines)}`, now, opts.fresh, (at) => store.forLines(lines, at)).catch(() => []);
 }
 
 /* ---------- Trip events → sightings ---------- */
@@ -123,6 +144,7 @@ export async function syncSightingForTripEvent(
   const values = sightingForTripEvent(e, opts);
   if (!values) {
     await db.delete(trainSighting).where(eq(trainSighting.tripEventId, e.id));
+    clearPredictionCache();
     return null;
   }
   const editedAt = opts.edited ? new Date() : undefined;
@@ -143,6 +165,7 @@ export async function syncSightingForTripEvent(
       },
     })
     .returning({ id: trainSighting.id });
+  clearPredictionCache();
   return row?.id ?? null;
 }
 
@@ -226,5 +249,6 @@ export async function savePublicSighting(input: SightingInput, meta: { deviceId:
           sql`${trainSighting.at} <= ${new Date(at + CORROBORATE_MIN * MINUTE).toISOString()}::timestamptz`,
         ),
       );
+  clearPredictionCache();
   return { ok: true as const, id: row?.id ?? null, status, line: platform.line };
 }

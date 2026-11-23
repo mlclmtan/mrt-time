@@ -14,6 +14,8 @@ import { DIRECTION_KEY_RE, LINE_CODE_LIST, PLATFORM_CODE_RE, getPlatform } from 
 import { HOUR, MINUTE, sgtDate } from "../time";
 import { platformPrediction } from "./board";
 import { syncSightingForTripEvent, tapErrorFor } from "./sightings";
+import { clearPredictionCache } from "./prediction-cache";
+import { keepAlive } from "./swr-cache";
 
 export const UNDO_WINDOW_MS = 10_000;
 
@@ -58,7 +60,7 @@ type Snapshot = Awaited<ReturnType<typeof platformPrediction>>;
 async function snapshotPrediction(input: { kind: string; station?: string | null; direction?: string | null }, at: number, receivedAt: number): Promise<Snapshot> {
   if (input.kind !== "board" || !input.station || !input.direction) return null;
   if (receivedAt - at > SCORE_MAX_LAG_MS) return null;
-  return platformPrediction(input.station, input.direction, at).catch(() => null);
+  return platformPrediction(input.station, input.direction, at, { fresh: true }).catch(() => null);
 }
 
 async function storePredictionCheck(db: Db, row: Pick<EventRow, "id" | "station" | "direction" | "at">, prediction: Snapshot) {
@@ -123,7 +125,8 @@ export async function logTripEvent(userId: string, input: TripEventInput, source
     .onConflictDoNothing()
     .returning();
   if (!row) return { id: null, sightingId: null };
-  await storePredictionCheck(db, row, snapshot).catch(() => null);
+  // The accuracy row isn't needed for the reply: written after the response.
+  keepAlive(storePredictionCheck(db, row, snapshot).catch(() => null));
   const sightingId = await syncSightingForTripEvent(db, row, { errorMin: tapErrorFor(input, at, receivedAt) }).catch(() => null);
   return { id: row.id, sightingId };
 }
@@ -190,6 +193,8 @@ export async function deleteTripEvent(userId: string, id: number) {
     .delete(tripEvent)
     .where(and(eq(tripEvent.id, id), eq(tripEvent.userId, userId)))
     .returning({ id: tripEvent.id });
+  // Its sighting went with it (cascade).
+  clearPredictionCache();
   return { deleted: deleted.length > 0 };
 }
 
@@ -205,5 +210,6 @@ export async function undoTripEvent(userId: string, clientId: string, now = Date
       ),
     )
     .returning({ id: tripEvent.id });
+  clearPredictionCache();
   return { undone: deleted.length > 0 };
 }

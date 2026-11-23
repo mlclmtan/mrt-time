@@ -19,11 +19,17 @@ vi.mock("../db", async (original) => ({
 }));
 
 const { observationStore, clearWindowsCache } = await import("./observations");
+const { clearPredictionCache } = await import("./prediction-cache");
+const { clearRidesCache } = await import("./rides");
+const { stationBoard, predictionData } = await import("./board");
+const { saveReading } = await import("./readings");
 
 const savedUrl = process.env.DATABASE_URL;
 beforeEach(() => {
   recorded.length = 0;
   clearWindowsCache();
+  clearPredictionCache();
+  clearRidesCache();
   process.env.DATABASE_URL = "postgres://recording-only";
 });
 afterAll(() => {
@@ -74,6 +80,55 @@ describe("request paths", () => {
     expect(fullTableReads(recorded)).toEqual([]);
     const body = (await res.json()) as { board: { platforms: unknown[] } };
     expect(body.board.platforms).toHaveLength(3);
+  });
+
+  it("a cold Outram Park board issues at most 5 queries, all in one parallel batch", async () => {
+    await stationBoard("outram-park");
+    // Readings at the platforms + on the lines, sightings, settings, learned rides.
+    expect(recorded.length).toBeLessThanOrEqual(5);
+    expect(recorded.filter((q) => /select .* from "observation"/.test(q))).toHaveLength(2);
+    expect(recorded.filter((q) => /from "train_sighting"/.test(q))).toHaveLength(1);
+  });
+
+  it("reads only the columns prediction uses (no device id, IP or provenance on readings)", async () => {
+    await stationBoard("outram-park");
+    const obs = recorded.find((q) => /from "observation"/.test(q))!;
+    expect(obs).not.toMatch(/"device_id"|"ip_hash"|"origin"|"user_id"/);
+    expect(obs).not.toMatch(/select \*/);
+    const sight = recorded.find((q) => /from "train_sighting"/.test(q))!;
+    expect(sight).not.toMatch(/"device_id"/);
+  });
+
+  it("a second visitor board within 15 s issues no queries; the owner's detail board always reads fresh", async () => {
+    await stationBoard("outram-park");
+    recorded.length = 0;
+    await stationBoard("outram-park");
+    expect(recorded).toEqual([]);
+    await stationBoard("outram-park", Date.now(), { detail: true });
+    expect(recorded.filter((q) => /from "(observation|train_sighting)"/.test(q))).toHaveLength(3);
+  });
+
+  it("stations on the same line share the line-wide reads", async () => {
+    await stationBoard("tiong-bahru");
+    recorded.length = 0;
+    await stationBoard("redhill");
+    // Only the new platform's own readings; EWL history and sightings come from the cache.
+    expect(recorded.filter((q) => /from "(observation|train_sighting)"/.test(q))).toHaveLength(1);
+  });
+
+  it("saving a reading clears the shared read cache", async () => {
+    await stationBoard("outram-park");
+    await saveReading({ station: "EW16", direction: "TO_EAST", minutes: [2, 6] }, { source: "owner", status: "approved", now: Date.now() });
+    recorded.length = 0;
+    await stationBoard("outram-park");
+    expect(recorded.filter((q) => /from "(observation|train_sighting)"/.test(q))).toHaveLength(3);
+  });
+
+  it("planning for a later time never uses the shared cache", async () => {
+    const later = Date.now() + 2 * 3600_000;
+    await predictionData(["EW16"], ["EWL"], later);
+    await predictionData(["EW16"], ["EWL"], later);
+    expect(recorded.filter((q) => /from "observation"/.test(q))).toHaveLength(4);
   });
 
   it("rejects unknown stations without touching the database", async () => {

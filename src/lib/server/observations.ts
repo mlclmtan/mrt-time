@@ -8,10 +8,23 @@ import { appSetting, observation } from "../db/schema";
 import { DEFAULT_UNSTABLE_WINDOWS, type Observation, type UnstableWindow } from "../predict";
 import { DAY } from "../time";
 import { canonicalDirection } from "../network";
+import { cachedRead, setKey } from "./prediction-cache";
 
 export const HISTORY_DAYS = 120;
 
-type Row = typeof observation.$inferSelect;
+/** Only the columns prediction uses (never device / IP / provenance). */
+export const observationColumns = {
+  id: observation.id,
+  station: observation.station,
+  line: observation.line,
+  direction: observation.direction,
+  destination: observation.destination,
+  capturedAt: observation.capturedAt,
+  minutes: observation.minutes,
+  source: observation.source,
+  status: observation.status,
+};
+type Row = Pick<typeof observation.$inferSelect, keyof typeof observationColumns>;
 export function toObservation(r: Row): Observation {
   return {
     id: r.id,
@@ -33,7 +46,7 @@ export function observationStore(db: Pick<Db, "select">) {
     async forPlatforms(codes: string[], now: number): Promise<Observation[]> {
       if (!codes.length) return [];
       const rows = await db
-        .select()
+        .select(observationColumns)
         .from(observation)
         .where(
           and(
@@ -50,7 +63,7 @@ export function observationStore(db: Pick<Db, "select">) {
     async forLines(lines: string[], now: number): Promise<Observation[]> {
       if (!lines.length) return [];
       const rows = await db
-        .select()
+        .select(observationColumns)
         .from(observation)
         .where(
           and(
@@ -66,7 +79,7 @@ export function observationStore(db: Pick<Db, "select">) {
     /** Approved readings at one platform within ±window of an instant (moderation). */
     async near(station: string, line: string, direction: string, at: number, windowMs: number): Promise<Observation[]> {
       const rows = await db
-        .select()
+        .select(observationColumns)
         .from(observation)
         .where(
           and(
@@ -84,11 +97,17 @@ export function observationStore(db: Pick<Db, "select">) {
   };
 }
 
-/** Readings for prediction at the given platforms, merged with line-wide history. */
-export async function loadObservations(codes: string[], lines: string[], now: number): Promise<Observation[]> {
+/**
+ * Readings for prediction at the given platforms, merged with line-wide
+ * history. Shared for 15 s around now unless `fresh` (prediction-cache.ts).
+ */
+export async function loadObservations(codes: string[], lines: string[], now: number, opts: { fresh?: boolean } = {}): Promise<Observation[]> {
   if (!dbConfigured()) return [];
   const store = observationStore(getDb());
-  const [platform, line] = await Promise.all([store.forPlatforms(codes, now), store.forLines(lines, now)]);
+  const [platform, line] = await Promise.all([
+    cachedRead(`obs:p:${setKey(codes)}`, now, opts.fresh, (at) => store.forPlatforms(codes, at)),
+    cachedRead(`obs:l:${setKey(lines)}`, now, opts.fresh, (at) => store.forLines(lines, at)),
+  ]);
   const seen = new Set<number>();
   return [...platform, ...line].filter((o) => (o.id == null || seen.has(o.id) ? false : (seen.add(o.id), true)));
 }

@@ -32,6 +32,36 @@ export function keepAlive(promise: Promise<unknown>) {
   }
 }
 
+/**
+ * A short TTL cache of promises (so concurrent callers share one load),
+ * bounded to `maxEntries` (oldest dropped first). A rejected load is
+ * forgotten at once.
+ */
+export function createTtlCache<T>(ttlMs: number, maxEntries: number, clock: () => number = Date.now) {
+  const entries = new Map<string, { at: number; value: Promise<T> }>();
+  return {
+    get(key: string, load: () => Promise<T>): Promise<T> {
+      const now = clock();
+      const hit = entries.get(key);
+      if (hit && now - hit.at < ttlMs) return hit.value;
+      for (const [k, e] of entries) if (now - e.at >= ttlMs) entries.delete(k);
+      const value = load();
+      entries.set(key, { at: now, value });
+      value.catch(() => {
+        if (entries.get(key)?.value === value) entries.delete(key);
+      });
+      while (entries.size > maxEntries) entries.delete(entries.keys().next().value as string);
+      return value;
+    },
+    clear() {
+      entries.clear();
+    },
+    get size() {
+      return entries.size;
+    },
+  };
+}
+
 export function createSwrCache<T>(opts: SwrOptions) {
   const clock = opts.clock ?? Date.now;
   const entries = new Map<string, Entry<T>>();

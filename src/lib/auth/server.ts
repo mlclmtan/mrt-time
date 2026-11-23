@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { passkey } from "@better-auth/passkey";
 import { headers } from "next/headers";
+import { cache } from "react";
 import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 import { devBypassAllowed, roleFor, type Role } from "./access";
@@ -71,8 +72,14 @@ export type SessionUser = { id: string; email: string; name: string; role: Role 
 
 const DEV_USER: SessionUser = { id: "dev-user", email: "dev@localhost", name: "Dev", role: "owner" };
 
-/** The signed-in owner/analyst, or null. Production never bypasses auth. */
-export async function getSession(): Promise<{ user: SessionUser } | null> {
+/**
+ * The signed-in owner/analyst, or null. Production never bypasses auth.
+ * One lookup per server render (the layout and the page both ask); route
+ * handlers call it once anyway (React `cache` is a pass-through there).
+ */
+export const getSession = cache(readSession);
+
+async function readSession(): Promise<{ user: SessionUser } | null> {
   if (devBypassAllowed() && !authConfigured()) return { user: DEV_USER };
   if (!authConfigured()) return null;
   try {
