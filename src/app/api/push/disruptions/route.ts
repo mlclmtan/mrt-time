@@ -18,7 +18,8 @@ export async function POST(request: Request) {
   if (!schedulingAvailable()) return json({ error: "Not configured" }, 503);
   const verified = await verifyQStash(request, disruptionsUrl());
   if (!verified.ok) return verified.response;
-  const alerts = await lineAlerts();
+  // The cron waits for a fresh value (requests get the cached one at once).
+  const alerts = await lineAlerts(undefined, { wait: "full" });
   const db = getDb();
   const rows = await db.select({ userId: journey.userId, legs: journey.legs, email: user.email }).from(journey).innerJoin(user, eq(user.id, journey.userId)).where(eq(journey.active, true));
   const byUser = new Map<string, Set<string>>();
