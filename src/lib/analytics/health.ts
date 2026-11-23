@@ -44,6 +44,34 @@ export function extractFileBasename(file?: string | null): string | undefined {
   return cleaned || undefined;
 }
 
+const EXTENSION_SCHEME = /^(chrome|moz|safari|safari-web|ms-browser|edge)-extension:|^webkit-masked-url:/i;
+const SCRIPT_ERROR = /^script error\.?$/i;
+
+/**
+ * Errors we can't act on: a cross-origin script (ads, tag managers,
+ * extensions, injected scripts) reports only "Script error." with no file,
+ * or a file on another origin / an extension URL. Tagged `third_party` so
+ * the symptom rules skip them; our own chunks are same-origin.
+ */
+export function isThirdPartyError(input: { msg?: string | null; file?: string | null }, origin: string): boolean {
+  const file = input.file?.trim();
+  if (!file) return SCRIPT_ERROR.test((input.msg ?? "").trim());
+  if (EXTENSION_SCHEME.test(file)) return true;
+  if (!/^https?:\/\//i.test(file)) return false;
+  try {
+    return new URL(file).origin !== origin;
+  } catch {
+    return false;
+  }
+}
+
+export type ClientErrorKind = "error" | "rejection" | "boundary" | "third_party";
+/** The `kind` to report: error boundaries are always ours; the rest may be third-party noise. */
+export function classifyErrorKind(input: { kind: "error" | "rejection" | "boundary"; msg?: string | null; file?: string | null }, origin: string): ClientErrorKind {
+  if (input.kind === "boundary") return "boundary";
+  return isThirdPartyError(input, origin) ? "third_party" : input.kind;
+}
+
 /** Pure ring buffer helper for breadcrumbs. */
 export function pushBreadcrumb(current: string[], item: string, max = MAX_BREADCRUMBS): string[] {
   const token = item.replace(/[^a-zA-Z0-9_:/-]/g, "").slice(0, 60);
@@ -256,11 +284,13 @@ export type ClientErrorInput = {
 /** Direct reporting helper for client errors (works even if React is unmounted/failing). */
 export function reportClientError(input: ClientErrorInput) {
   if (typeof window === "undefined") return;
+  // Before the file is cut to its basename (the origin decides).
+  const kind = classifyErrorKind(input, location.origin);
   const scrubbedMsg = scrubErrorMessage(input.msg || "unknown_error");
   const baseFile = extractFileBasename(input.file);
   const route = cleanRoute(input.route || location.pathname);
 
-  const errorKey = `${input.kind}:${scrubbedMsg}:${baseFile ?? ""}:${input.line ?? ""}:${input.col ?? ""}`;
+  const errorKey = `${kind}:${scrubbedMsg}:${baseFile ?? ""}:${input.line ?? ""}:${input.col ?? ""}`;
   const check = canReportClientError(seenErrors, pageErrorCount, errorKey);
   if (!check.allowed) return;
   pageErrorCount = check.nextCount;
@@ -269,7 +299,7 @@ export function reportClientError(input: ClientErrorInput) {
   send({
     name: "client_error",
     props: {
-      kind: input.kind,
+      kind,
       msg: scrubbedMsg,
       ...(baseFile ? { file: baseFile } : {}),
       ...(input.line != null ? { line: input.line } : {}),

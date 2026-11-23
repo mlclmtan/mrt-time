@@ -149,7 +149,8 @@ export const EVENT_SCHEMAS = {
   }),
   // Health telemetry (first-party only)
   client_error: z.strictObject({
-    kind: z.enum(["error", "rejection", "boundary"]),
+    /** `third_party`: cross-origin "Script error." / another origin's or an extension's file (health.ts); symptom rules skip it. */
+    kind: z.enum(["error", "rejection", "boundary", "third_party"]),
     msg: z
       .string()
       .max(200)

@@ -58,6 +58,7 @@ export function evaluateSymptoms(data: SymptomData, thresholds = SYMPTOM_THRESHO
 
   // Rule 1: client_error group (msg+file+line) >= 3 in window -> medium
   for (const group of data.clientErrorGroups ?? []) {
+    if (isThirdPartyErrorGroup(group)) continue; // cross-origin noise we can't fix
     if (group.count >= thresholds.clientErrorGroupMin) {
       const loc = group.file ? `${group.file}${group.line != null ? `:${group.line}` : ""}` : "unknown location";
       findings.push({
@@ -205,6 +206,19 @@ export function evaluateSymptoms(data: SymptomData, thresholds = SYMPTOM_THRESHO
 const inRange = (r: Range) =>
   sql`ts >= ${r.from.toISOString()}::timestamptz and ts < ${r.to.toISOString()}::timestamptz`;
 
+/**
+ * client_error rows we can act on: not tagged `third_party` (v3.2), and not
+ * an older untagged cross-origin "Script error." with no file (so the 7-day
+ * window stops flagging them at once).
+ */
+const OWN_CLIENT_ERROR = sql`coalesce(props->>'kind', '') <> 'third_party'
+      and not (lower(coalesce(props->>'msg', '')) in ('script error.', 'script error') and props->>'file' is null)`;
+
+/** The same rule for rows already read (pure; the queries apply it in SQL). */
+export function isThirdPartyErrorGroup(group: { msg: string; file?: string | null; kind?: string | null }) {
+  return group.kind === "third_party" || (!group.file && /^script error\.?$/i.test(group.msg.trim()));
+}
+
 export function clientErrorGroupsQuery(r: Range) {
   return sql`
     select props->>'msg' as msg,
@@ -212,7 +226,7 @@ export function clientErrorGroupsQuery(r: Range) {
            (props->>'line')::int as line,
            count(*)::int as count
     from event_log
-    where ${inRange(r)} and name = 'client_error'
+    where ${inRange(r)} and name = 'client_error' and ${OWN_CLIENT_ERROR}
     group by 1, 2, 3
     order by 4 desc`;
 }
@@ -261,7 +275,7 @@ export function tripTapsPerDayQuery(r: Range) {
 export function healthCountsQuery(r: Range) {
   return sql`
     select
-      count(*) filter (where name = 'client_error')::int as client_error,
+      count(*) filter (where name = 'client_error' and ${OWN_CLIENT_ERROR})::int as client_error,
       count(*) filter (where name = 'unclean_exit')::int as unclean_exit,
       coalesce(sum(case when name = 'tap_queue' and props->>'action' in ('failed', 'dropped') then coalesce((props->>'count')::int, 1) else 0 end), 0)::int as tap_queue_failures
     from event_log
