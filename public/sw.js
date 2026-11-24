@@ -2,7 +2,7 @@
  * MRT Time service worker.
  * - Navigations are network-first; the last good copy of each page is kept
  *   so the app opens offline (boards then render their localStorage snapshot).
- * - Web Push: "leave now" reminders and disruption alerts.
+ * - Web Push: "leave now" reminders (disruptions are checked on demand since v3.3).
  */
 const PAGES = "mrt-pages-v1";
 

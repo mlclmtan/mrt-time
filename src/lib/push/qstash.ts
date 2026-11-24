@@ -59,6 +59,27 @@ export async function verifyQStash(
     response: Response.json({ error: "Invalid signature" }, { status: 401 }),
   };
 }
+/**
+ * Delete every QStash schedule that posts to `destination`; returns how many.
+ * The app keeps no recurring schedules (v3.3), so this only clears leftovers.
+ */
+export async function deleteSchedulesTo(
+  client: {
+    schedules: {
+      list: () => Promise<{ scheduleId: string; destination: string }[]>;
+      delete: (scheduleId: string) => Promise<unknown>;
+    };
+  },
+  destination: string,
+): Promise<number> {
+  let removed = 0;
+  for (const s of await client.schedules.list())
+    if (s.destination === destination) {
+      await client.schedules.delete(s.scheduleId);
+      removed++;
+    }
+  return removed;
+}
 /** Short, PII-free reason for logs and the Push health panel. */
 export function failureReason(error: unknown) {
   const value = error as { name?: string; message?: string; status?: number };

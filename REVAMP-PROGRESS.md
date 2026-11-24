@@ -38,7 +38,7 @@ Audit of 17 Nov 2026 (v2.3.0). The draft from 3 Nov (private, gitignored) was tu
 | EN / 繁體中文 | Done | `src/lib/i18n/` |
 | Google Ads link, Meta Pixel + CAPI, test events | Done | `docs/meta-setup.md`, `meta-capi.ts` |
 | KOL links, codes, dashboard, media kit | Done | `/k/[handle]`, `/r/[code]`, `/admin/kols`, `/media-kit` |
-| Leave-now push, disruption push, rain route, crowdsourced readings, accuracy page, bus-app link | Done | `src/lib/push/`, `weather.ts`, `/add`, `/accuracy` |
+| Leave-now push, disruption push, rain route, crowdsourced readings, accuracy page, bus-app link | Done (v3.3: the disruption push became an on-demand **Check disruptions** button, SPEC §22) | `src/lib/push/`, `src/lib/disruptions.ts`, `weather.ts`, `/add`, `/accuracy` |
 
 ## Left for a person (not doable from this session)
 

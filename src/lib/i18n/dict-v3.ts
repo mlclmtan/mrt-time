@@ -105,6 +105,19 @@ export const v3En = {
   "snap.updating": "Updating…",
   "snap.updatedAgo": "Updated {time} ago",
   "snap.offline": "Offline copy · {time} old",
+
+  // On-demand disruption check (v3.3)
+  "disrupt.check": "Check disruptions",
+  "disrupt.checking": "Checking…",
+  "disrupt.clear": "No disruptions on {lines}",
+  "disrupt.clearAll": "No disruptions on any line",
+  "disrupt.disruption": "{lines} disruption",
+  "disrupt.delay": "{lines} delay",
+  "disrupt.stations": "Affected: {stations}",
+  "disrupt.checked": "Checked {time}",
+  "disrupt.unavailable": "LTA service alerts aren't available right now. Try again later.",
+  "disrupt.signIn": "Please sign in again.",
+  "disrupt.failed": "Couldn't check. Try again.",
 } as const;
 
 export const v3Zh: Record<keyof typeof v3En, string> = {
@@ -210,4 +223,17 @@ export const v3Zh: Record<keyof typeof v3En, string> = {
   "snap.updating": "更新中…",
   "snap.updatedAgo": "更新於 {time} 前",
   "snap.offline": "離線快照 · {time} 前",
+
+  // On-demand disruption check (v3.3)
+  "disrupt.check": "查看服務狀況",
+  "disrupt.checking": "查詢中…",
+  "disrupt.clear": "{lines} 服務正常",
+  "disrupt.clearAll": "所有路線服務正常",
+  "disrupt.disruption": "{lines} 服務中斷",
+  "disrupt.delay": "{lines} 延誤",
+  "disrupt.stations": "受影響車站：{stations}",
+  "disrupt.checked": "查詢時間 {time}",
+  "disrupt.unavailable": "暫時無法取得陸路交通管理局的服務通告，請稍後再試。",
+  "disrupt.signIn": "請重新登入。",
+  "disrupt.failed": "無法查詢，請再試一次。",
 };

@@ -4,7 +4,6 @@ import { shouldLogHit } from "@/proxy";
 import { pageTypeFor } from "./analytics/page-type";
 import { shouldPromptNps, NPS_COOLDOWN_MS } from "./analytics/nps";
 import { parseRange, parseWindows } from "./server/admin";
-import { disruptionMessage } from "./push/disruptions";
 import { resolveBuildInfo, updateAvailable, versionLabel } from "./build-info";
 import { telegramChannelUrl } from "./telegram";
 
@@ -60,14 +59,6 @@ describe("small helpers", () => {
       { dayType: "weekday", start: "09:15", end: "10:30", line: null },
       { dayType: "weekend", start: "07:00", end: "08:00", line: "TEL" },
     ]);
-  });
-  it("disruption pushes only for journey lines, de-duplicated by hash", () => {
-    const alerts = { status: 2 as const, segments: [{ line: "EWL", direction: "Both", stations: ["EW16", "EW17"] }], messages: [{ content: "Train fault.", createdDate: "" }] };
-    const hit = disruptionMessage(alerts, ["EWL", "TEL"])!;
-    expect(hit.message.title).toBe("EWL disruption");
-    expect(hit.message.body).toContain("bus.91208274.xyz");
-    expect(disruptionMessage(alerts, ["TEL"])).toBeNull();
-    expect(disruptionMessage(alerts, ["EWL"])!.hash).toBe(hit.hash);
   });
   it("build info and version label", () => {
     const b = resolveBuildInfo({ version: "1.0.0", vercelSha: "ABCDEF1234", gitSha: () => null, now: new Date("2026-11-03T06:05:00Z") });

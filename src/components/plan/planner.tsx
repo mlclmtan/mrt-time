@@ -3,15 +3,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CloudRain, Footprints, Repeat, TrainFront } from "lucide-react";
 import type { Plan, PlannedLeg } from "@/lib/journey/plan";
 import type { PlanResponse } from "@/lib/server/journeys";
-import { BUS_APP_URL } from "@/lib/push/disruptions";
+import { BUS_APP_URL } from "@/lib/disruptions";
 import { LINES, PLATFORMS } from "@/lib/network/data";
 import { clock } from "@/lib/format";
 import { sgtClock } from "@/lib/time";
 import { useAnalytics } from "../analytics/analytics-provider";
 import { useI18n } from "../i18n";
+import { DisruptionCheck } from "./disruption-check";
 
 type StationOption = { slug: string; name: string };
-type JourneyOption = { key: string; name: string; sheltered: boolean };
+/** `lines`: the journey's ride lines, cached for "Check disruptions" (no database read on a check). */
+type JourneyOption = { key: string; name: string; sheltered: boolean; lines?: string[] };
 type Mode = "depart" | "leave_by" | "list";
 
 const DEBOUNCE_MS = 350;
@@ -27,9 +29,12 @@ export function Planner({
   defaultWalkTo = 0,
   defaultTime,
   remindersAvailable = false,
+  checkDisruptions = false,
 }: {
   stations: StationOption[];
   journeys?: JourneyOption[];
+  /** Signed-in owner: show "Check disruptions" for the saved journeys' lines. */
+  checkDisruptions?: boolean;
   /** Saved journey to start with; "" = pick stations. */
   defaultJourney?: string;
   defaultFrom?: string;
@@ -146,6 +151,7 @@ export function Planner({
 
   return (
     <div className="space-y-4">
+      {checkDisruptions && <DisruptionCheck journeys={journeys.flatMap((j) => (j.lines ? [{ key: j.key, name: j.name, lines: j.lines }] : []))} />}
       <form onSubmit={submit} className="panel grid gap-3 p-4 sm:grid-cols-2" aria-busy={busy}>
         {journeys.length > 0 && (
           <label className="text-sm text-muted sm:col-span-2">

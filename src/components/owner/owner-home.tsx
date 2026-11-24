@@ -23,6 +23,7 @@ import { MINUTE, nowMs } from "@/lib/time";
 import { randomId } from "@/lib/analytics/client";
 import { UNDO_MS, minutesBack } from "@/lib/sightings/client";
 import { formatToastSeconds } from "@/lib/journey/trip-helpers";
+import { journeyLines } from "@/lib/disruptions";
 import type { DictKey } from "@/lib/i18n";
 import { useAnalytics } from "../analytics/analytics-provider";
 import { useI18n } from "../i18n";
@@ -410,7 +411,7 @@ export function OwnerHome({
         <Planner
           key={key}
           stations={stations}
-          journeys={journeys.map((j) => ({ key: j.key, name: j.name, sheltered: j.sheltered }))}
+          journeys={journeys.map((j) => ({ key: j.key, name: j.name, sheltered: j.sheltered, lines: journeyLines(j.legs) }))}
           defaultJourney={key}
           defaultFrom={ends?.from}
           defaultTo={ends?.to}
@@ -418,6 +419,7 @@ export function OwnerHome({
           defaultWalkTo={ends?.walkTo}
           defaultTime={defaultTime}
           remindersAvailable={remindersAvailable}
+          checkDisruptions
         />
       </section>
     </div>

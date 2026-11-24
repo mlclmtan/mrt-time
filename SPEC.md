@@ -67,6 +67,7 @@ Live at `mrt.91208274.xyz`. Repo is PUBLIC: never commit personal data (home/off
 
 ## 7. LTA DataMall (free, `LTA_ACCOUNT_KEY`)
 - Train Service Alerts → banner on affected lines/stations; Platform Crowd Density Real Time for the stations above → crowd chip per platform. Cache 1–2 min. Graceful hide when key unset/401.
+- **Check disruptions** (signed-in owner, v3.3): on demand only, never scheduled or polled (§22).
 
 ## 8. Analytics (full)
 ### 8a. First-party (`event_log` in Neon)
@@ -117,7 +118,7 @@ Live at `mrt.91208274.xyz`. Repo is PUBLIC: never commit personal data (home/off
 - Admin: KPI labels have a fixed two-line height; empty charts show "No data for this range" over faint axes; the selected range is spelled out next to the date inputs ("7 Oct – 3 Nov 2026" / "2026年10月7日至11月3日").
 - `pnpm smoke <baseUrl>`: browser-free post-deploy check of pages and APIs. Dark MRT-board look with official line colours, big countdowns, springy but calm motion. Asia/Singapore time everywhere. "min" units.
 - Version on Home (small footer near the top: under the hero for visitors, under the logging buttons for the owner) and at the top of Settings: `v<pkg> · <sha> · <SGT build time>`; update banner via `/api/version` (no-store) on open, visibilitychange, every 5 min.
-- Web Push (home-screen PWA): "leave now" from planner (QStash schedule, `QSTASH_TOKEN`), disruption alerts for saved journeys. No-op without env.
+- Web Push (home-screen PWA): "leave now" from planner (a one-off QStash message, `QSTASH_TOKEN`). No-op without env. Disruption alerts are **not** pushed since v3.3. The owner taps **Check disruptions** instead (§22).
 - Link to `bus.91208274.xyz` when a line on the journey has an alert.
 
 ## 11. Data seeding
@@ -192,6 +193,22 @@ An audit of `SPEC-revamp-draft.md` (3 Nov) against v2.2.0 found the draft built 
 - **BigQuery starter SQL** `docs/bigquery/01–04` (sessions, funnel, retention, attribution).
 - Docs fix: the GTM trigger regex now includes the v2 events (it had dropped them); a test keeps it and `docs/analytics.md` in sync with the taxonomy. No migration.
 
-## 22. Backlog (next version)
+## 22. Disruption checks on demand (v3.3.0)
+The scheduled disruption push (QStash every 5 min in service hours → `POST /api/push/disruptions`, which read every active journey and a `last_disruption:*` setting) kept the shared Neon database awake about 20 h a day and used up its free compute. The owner doesn't need scheduled alerts, so:
+- **No schedule.** `pnpm qstash:schedules` now only deletes the old schedule and creates nothing. The app keeps no recurring QStash schedules (the Vercel cron is only the daily sandbox job). `POST /api/push/disruptions` is retired: it sends no push and reads no database. A verified call from the leftover schedule deletes that schedule and answers 200, so QStash doesn't retry. Anything else gets 410 or 401.
+- **Button.** A **Check disruptions** button (查看服務狀況) sits above the planner form on `/plan` and in owner Home's planner, for the signed-in owner. It is full width on phones, a 44 px touch target, and shows "Checking…" while busy. One tap sends one `GET /api/disruptions`. There is no timer, no `setInterval`, no visibility refresh and no background polling, and a test enforces this. The answer appears inline below the button (`aria-live`):
+  - **Clear:** "No disruptions on EWL, TEL · Checked 08:12".
+  - **Hit:** "EWL disruption" (status 2) or "EWL delay" (segments under status 1), then each saved journey affected and its lines, the affected stations by name, LTA's message, and the bus-app link.
+  - **Unavailable:** shown when the key is unset or LTA is down. It is never reported as "clear".
+  - **Errors:** "Please sign in again." on a 401, "Couldn't check. Try again." for anything else.
+- **Lines.** LTA's `CGL` and `CEL` count as our EWL and CCL, matching the propagation pause. Matching is per line, as the old push did.
+- **Endpoint order:**
+  1. A signed session cookie is checked without the database. Better Auth's `<token>.<HMAC>` cookie is verified with `BETTER_AUTH_SECRET`, or the current `BETTER_AUTH_SECRETS` entry. Without it the endpoint answers 401 and does nothing else.
+  2. The LTA feed is always called first.
+  3. The database is read only when the client sent no cached `lines` and the feed has an affected segment. That path runs a full `getSession()` (owner) and reads the saved journeys, which are returned for the button to cache. Pages pass the lines of the journeys they already loaded, so a normal check, and every all-clear check, never touches Neon.
+  4. The route is not `timed()`, because `api_metric` rows would wake the database.
+- **Leftovers.** Old `app_setting` rows `last_disruption:<userId>` are no longer read or written. They are harmless and there is no migration.
+
+## 23. Backlog (next version)
 - iPhone Shortcut logging (owner declined for now).
 - Cross-border JB trips (owner declined for now).

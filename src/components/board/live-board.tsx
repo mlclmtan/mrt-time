@@ -6,7 +6,7 @@ import type { CrowdLevel, LineAlerts } from "@/lib/server/lta";
 import type { Observation } from "@/lib/predict/types";
 import { directionView, lastSeenAt, withLocalReading } from "@/lib/predict/board-view";
 import { myReadingFor, myReadings } from "@/lib/readings/entry";
-import { BUS_APP_URL } from "@/lib/push/disruptions";
+import { BUS_APP_URL } from "@/lib/disruptions";
 import { clock } from "@/lib/format";
 import { nowMs } from "@/lib/time";
 import type { LineCode } from "@/lib/network/data";

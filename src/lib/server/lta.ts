@@ -3,6 +3,8 @@
  * Crowd Density Real Time. Cached ~90 s; returns null when the key is unset
  * or rejected so the UI simply hides alerts/crowd chips.
  */
+import { ourAlertLine } from "../disruptions";
+
 const BASE = "https://datamall2.mytransport.sg/ltaodataservice";
 const TTL_MS = 90_000;
 
@@ -49,17 +51,15 @@ export function parseCrowd(body: unknown): Record<string, CrowdLevel> {
   return out;
 }
 
-/** Lines with an active alert, for banners and push. */
+/** Lines with an active alert (LTA codes), for banners. */
 export function affectedLines(alerts: LineAlerts | null): string[] {
   if (!alerts) return [];
   return [...new Set(alerts.segments.map((s) => s.line))];
 }
 
-/** LTA alert line codes → ours (the airport branch and the old Circle Line extension included). */
-const ALERT_LINE: Record<string, string> = { CGL: "EWL", CEL: "CCL" };
 /** Lines whose sightings stay at their own platform while an alert is active (no propagation). */
 export function pausedLines(alerts: LineAlerts | null): string[] {
-  return [...new Set(affectedLines(alerts).map((l) => ALERT_LINE[l] ?? l))];
+  return [...new Set(affectedLines(alerts).map(ourAlertLine))];
 }
 
 const cache = new Map<string, { at: number; value: unknown }>();

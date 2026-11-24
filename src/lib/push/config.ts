@@ -32,6 +32,10 @@ export function schedulingAvailable() {
 export function deliverUrl() {
   return new URL("/api/push/deliver", process.env.APP_URL!).toString();
 }
-export function disruptionsUrl() {
+/**
+ * Where the retired 5-minute disruption schedule (before v3.3) posted. Kept
+ * only so a leftover schedule can be found and deleted; nothing schedules it.
+ */
+export function legacyDisruptionsUrl() {
   return new URL("/api/push/disruptions", process.env.APP_URL!).toString();
 }

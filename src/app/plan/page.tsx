@@ -6,6 +6,7 @@ import { pageMetadata } from "@/lib/seo";
 import { STATIONS } from "@/lib/network/data";
 import { getStation } from "@/lib/network";
 import { ownerJourneys } from "@/lib/server/journeys";
+import { journeyLines } from "@/lib/disruptions";
 import { schedulingAvailable } from "@/lib/push/config";
 import { JOURNEY_CHOICE_COOKIE, autoJourneyKey, journeyEnds, parseJourneyChoice } from "@/lib/journey/commute";
 import { nowMs, sgtClock } from "@/lib/time";
@@ -33,7 +34,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
       <h1 className="text-3xl font-bold">{t("plan.title")}</h1>
       <Planner
         stations={STATIONS.map((s) => ({ slug: s.slug, name: s.name[locale] }))}
-        journeys={journeys.map((j) => ({ key: j.key, name: j.name, sheltered: j.sheltered }))}
+        journeys={journeys.map((j) => ({ key: j.key, name: j.name, sheltered: j.sheltered, lines: journeyLines(j.legs) }))}
         defaultJourney=""
         defaultFrom={pick(q.from, ends?.from ?? "tiong-bahru")}
         defaultTo={pick(q.to, ends?.to ?? "shenton-way")}
@@ -41,6 +42,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
         defaultWalkTo={explicit ? 0 : (ends?.walkTo ?? 0)}
         defaultTime={sgtClock(now)}
         remindersAvailable={owner && schedulingAvailable()}
+        checkDisruptions={owner}
       />
       <AdSlot placement="planner" />
     </div>
