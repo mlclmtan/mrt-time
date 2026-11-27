@@ -9,6 +9,7 @@ import { MINUTE } from "../time";
 import { observationStore } from "./observations";
 import { platformPrediction } from "./board";
 import { DbRateLimiter } from "./rate-limit";
+import { clearPredictionCache } from "./prediction-cache";
 
 export const readingInput = z
   .strictObject({
@@ -63,8 +64,10 @@ export async function saveReading(
     return { ok: false as const, error: "Reading time out of range" };
   let status = meta.status;
   if (!status) {
-    const peers = await observationStore(getDb()).near(input.station, platform.line, input.direction, capturedAt, CONSISTENCY_WINDOW_MIN * MINUTE);
-    const predicted = await platformPrediction(input.station, input.direction, capturedAt).catch(() => null);
+    const [peers, predicted] = await Promise.all([
+      observationStore(getDb()).near(input.station, platform.line, input.direction, capturedAt, CONSISTENCY_WINDOW_MIN * MINUTE),
+      platformPrediction(input.station, input.direction, capturedAt).catch(() => null),
+    ]);
     const sameDay = predicted?.basis === "same_day" ? predicted.arrivals.map((a) => a.at) : [];
     status = autoApprovalStatus({ ...input, line: platform.line, capturedAt }, peers, sameDay);
   }
@@ -86,6 +89,7 @@ export async function saveReading(
     })
     .onConflictDoNothing()
     .returning({ id: observation.id });
+  clearPredictionCache();
   return { ok: true as const, id: row?.id ?? null, status, line: platform.line };
 }
 

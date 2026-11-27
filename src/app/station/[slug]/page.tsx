@@ -12,6 +12,7 @@ import { JsonLd } from "@/components/json-ld";
 import { ShareButton } from "@/components/share-button";
 import { StationTracker } from "@/components/trackers";
 import { AdSlot } from "@/components/ads/ad-slot";
+import { getSession } from "@/lib/auth/server";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -33,12 +34,16 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
   const station = getStation(slug);
   if (!station) notFound();
   const { locale, t } = await getT();
-  const [board, alerts, crowd] = await Promise.all([
+  const [board, alerts, crowd, session] = await Promise.all([
     // Always the visitors' view here (times only); the owner's detail comes from /api/board.
     stationBoard(slug).catch(() => null),
     lineAlerts().catch(() => null),
     crowdForStations(station.codes).catch(() => null),
+    // Shared with the layout's lookup (React cache); no cookie = no work.
+    getSession(),
   ]);
+  // The owner / analysts get no ad slots at all; visitors get them only after the board.
+  const showAds = !session;
   const name = station.name[locale];
   const firstLine = PLATFORMS[station.codes[0]].line;
   return (
@@ -67,7 +72,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         </p>
       </header>
       <LiveBoard slug={slug} initial={{ board, alerts, crowd }} />
-      <AdSlot placement="station" station={slug} />
+      {showAds && <AdSlot placement="station" station={slug} />}
       {/* Only stations with hand-sourced exits / nearby places show these (never invented). */}
       {(station.exits?.length || station.nearby?.length) ? (
       <section className="grid gap-4 sm:grid-cols-2">
@@ -93,15 +98,17 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         ) : null}
       </section>
       ) : null}
-      <section aria-label={t("ads.sponsored")} className="space-y-2">
-        <h2 className="text-xs tracking-wide text-muted uppercase">{t("ads.sponsored")}</h2>
-        <AdSlot placement="station_sponsored" station={slug} />
-      </section>
-      <section className="panel space-y-3 p-4">
-        <h2 className="font-semibold">{t("station.faq")}</h2>
+      {showAds && (
+        <section aria-label={t("ads.sponsored")} className="space-y-2">
+          <h2 className="text-xs tracking-wide text-muted uppercase">{t("ads.sponsored")}</h2>
+          <AdSlot placement="station_sponsored" station={slug} />
+        </section>
+      )}
+      <section className="panel space-y-0 p-4">
+        <h2 className="mb-1 font-semibold">{t("station.faq")}</h2>
         {(["1", "2", "3"] as const).map((n) => (
           <details key={n} className="text-sm">
-            <summary className="cursor-pointer font-medium">{t(`station.faq.q${n}`, { station: name })}</summary>
+            <summary className="cursor-pointer py-3 leading-5 font-medium">{t(`station.faq.q${n}`, { station: name })}</summary>
             <p className="mt-1 text-muted">{t(`station.faq.a${n}`, { station: name })}</p>
           </details>
         ))}
@@ -114,13 +121,13 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
             .slice(0, 10)
             .map(({ station: s }) => (
               <li key={s.slug}>
-                <Link className="rounded-full border border-line px-3 py-1" href={localePath(locale, `/station/${s.slug}`)}>
+                <Link className="inline-flex min-h-[44px] items-center rounded-full border border-line px-3.5" href={localePath(locale, `/station/${s.slug}`)}>
                   {s.name[locale]}
                 </Link>
               </li>
             ))}
           <li>
-            <Link className="rounded-full border border-led px-3 py-1 text-led" href={localePath(locale, "/stations")}>
+            <Link className="inline-flex min-h-[44px] items-center rounded-full border border-led px-3.5 text-led" href={localePath(locale, "/stations")}>
               {t("stations.all", { n: STATIONS.length })}
             </Link>
           </li>

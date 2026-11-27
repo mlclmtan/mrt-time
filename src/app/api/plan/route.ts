@@ -1,4 +1,4 @@
-import { json } from "@/lib/server/http";
+import { json, publicJson, viewParams } from "@/lib/server/http";
 import { timed } from "@/lib/server/metrics";
 import { getSession } from "@/lib/auth/server";
 import { ownerJourneys, planJourney, publicLegs, type PlanMode } from "@/lib/server/journeys";
@@ -20,7 +20,8 @@ function parseWhen(value: string | null, now: number): number | null {
 
 /**
  * GET /api/plan?from=tiong-bahru&to=shenton-way&walkFrom=9&walkTo=5&mode=depart|leave_by|list&time=HH:MM
- * GET /api/plan?journey=home_to_office&mode=… (owner only)
+ * GET /api/plan?journey=home_to_office&mode=… (owner only, never cached)
+ * Public plans: `detail=1` / `fresh=1` as in /api/board (http.ts viewParams).
  */
 export const GET = timed("/api/plan", async (request) => {
   const url = new URL(request.url);
@@ -50,7 +51,10 @@ export const GET = timed("/api/plan", async (request) => {
 
   const legs = publicLegs(p.get("from") || "", p.get("to") || "", clampMin(p.get("walkFrom")), clampMin(p.get("walkTo")));
   if (!legs) return json({ error: "No route between those stations" }, 404);
-  // How trains are known only for the signed-in owner (predict/privacy.ts).
-  const detail = (await getSession())?.user.role === "owner";
-  return json(await planJourney(legs, mode, at, { detail }));
+  // How trains are known only with detail=1 for the signed-in owner (predict/privacy.ts);
+  // without it the session is never read and the answer is CDN-cacheable for 15 s.
+  const { wantsDetail, fresh } = viewParams(url);
+  const detail = wantsDetail && (await getSession())?.user.role === "owner";
+  const planned = await planJourney(legs, mode, at, { detail, fresh });
+  return wantsDetail || fresh ? json(planned) : publicJson(planned);
 });

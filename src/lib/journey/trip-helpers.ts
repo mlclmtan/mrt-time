@@ -4,10 +4,12 @@
  * - Primary button action & label resolution per commute state
  * - Transfer catch train calculation
  * - Seconds-resolution clock formatting for the undo toast
+ * - trip_tap telemetry props, shared by every tap surface
  */
 import { MINUTE, sgtClockSeconds } from "../time";
+import { clock } from "../format";
 import type { Leg } from "./plan";
-import type { CommuteState, TapKind } from "./commute";
+import type { CommuteState, DepartureRow, TapKind } from "./commute";
 import { getPlatform, stationForCode, type LineCode, getDirection } from "../network";
 import type { DictKey, Locale } from "../i18n";
 import type { BoardArrival } from "../predict/board-view";
@@ -254,6 +256,109 @@ export function primaryActionForTrip(
     secondaryKind: state === "idle" && nextRideIndex === 0 ? "at_platform" : undefined,
     secondaryLabelKey: state === "idle" && nextRideIndex === 0 ? "trip.action.platform" : undefined,
   };
+}
+
+/* ---------- Before leaving: the next departure he can still catch (v3.2) ---------- */
+
+/** "Leave now" only in the last 30 s before leave-by. */
+export const LEAVE_NOW_MS = 30_000;
+
+/**
+ * The departure row to show: the first one until its leave-by passes, then
+ * the next one he can still catch (leaveAt > now). Shared by owner Home's
+ * commute panel and the Trip screen (UX review problem 5).
+ */
+export function activeDeparture(rows: DepartureRow[], defaultLeaveNow: DepartureRow | null, now: number): DepartureRow | null {
+  if (!rows.length) return defaultLeaveNow;
+  const first = rows[0];
+  if (!now || now <= first.leaveAt) return first;
+  const nextCatchable = rows.find((r) => r.leaveAt > now);
+  return nextCatchable ?? rows[rows.length - 1] ?? defaultLeaveNow;
+}
+
+export type TripLeave =
+  | { kind: "leave_in"; ms: number; row: DepartureRow; missed: boolean }
+  | { kind: "leave_now"; row: DepartureRow; missed: boolean }
+  | { kind: "departed" };
+
+/**
+ * The Trip screen's one pre-departure line: "Leave in m:ss" for the next
+ * catchable departure ("Missed it · leave in m:ss" once the first one has
+ * gone), "Leave now" in its last 30 s, "Departed" when every listed one
+ * has gone. Null without departures.
+ */
+export function tripLeaveState(rows: DepartureRow[], now: number): TripLeave | null {
+  if (!rows.length || !now) return null;
+  const row = activeDeparture(rows, null, now)!;
+  const ms = row.leaveAt - now;
+  const missed = now > rows[0].leaveAt;
+  if (ms > LEAVE_NOW_MS) return { kind: "leave_in", ms, row, missed };
+  if (ms >= 0) return { kind: "leave_now", row, missed };
+  return { kind: "departed" };
+}
+
+/**
+ * The trains he can still catch from home, as board arrivals at the first
+ * platform: the active departure's train first, then the later
+ * departures'. Empty when every departure has gone (the card then falls
+ * back to the platform's own next trains).
+ */
+export function catchableArrivals(rows: DepartureRow[], now: number, count = 3): BoardArrival[] {
+  const active = activeDeparture(rows, null, now);
+  if (!active || active.leaveAt < now - LEAVE_NOW_MS) return [];
+  const seen = new Set<number>();
+  const out: BoardArrival[] = [];
+  for (const row of rows.slice(rows.indexOf(active))) {
+    const ride = row.rides[0];
+    if (!ride || seen.has(ride.boardAt)) continue;
+    seen.add(ride.boardAt);
+    out.push({
+      at: ride.boardAt,
+      clock: clock(ride.boardAt),
+      inMin: Math.max(0, Math.floor((ride.boardAt - now) / MINUTE)),
+      plusMinus: ride.ranged && ride.boardUntil ? Math.max(1, Math.ceil((ride.boardUntil - ride.boardAt) / MINUTE / 2)) : null,
+    });
+    if (out.length >= count) break;
+  }
+  return out;
+}
+
+/* ---------- trip_tap telemetry (v3.2) ---------- */
+
+export type TripTapStep = "at_platform" | "boarded" | "alighted" | "arrived";
+export type TripTapSurface = "trip" | "home" | "station" | "log";
+export type TripTapProps = { step: TripTapStep; journey_type: "owner_saved" | "public"; ms_since_view: number; surface: TripTapSurface };
+
+/** A tap kind (trip event or boarding button) → the `trip_tap` step. */
+export function tripTapStep(kind: string): TripTapStep {
+  if (kind === "board" || kind === "boarded") return "boarded";
+  if (kind === "alight" || kind === "alighted") return "alighted";
+  if (kind === "at_platform") return "at_platform";
+  return "arrived";
+}
+
+/** `trip_tap` props: a saved journey only on the owner's Trip / Home; ms since the screen opened (0..24 h, whole ms). */
+export function tripTapProps(kind: string, ctx: { userType: string; viewedAt: number | null; at: number; surface: TripTapSurface }): TripTapProps {
+  const owned = ctx.userType === "owner" && (ctx.surface === "trip" || ctx.surface === "home");
+  const since = ctx.viewedAt == null ? 0 : Math.round(ctx.at - ctx.viewedAt);
+  return {
+    step: tripTapStep(kind),
+    journey_type: owned ? "owner_saved" : "public",
+    ms_since_view: Math.min(86_400_000, Math.max(0, since)),
+    surface: ctx.surface,
+  };
+}
+
+/**
+ * Every tap surface calls this at the moment of the tap, BEFORE the network
+ * call (underground the save is queued or fails, the event still counts).
+ */
+export function trackTripTap(
+  track: (name: "trip_tap", props: TripTapProps) => void,
+  kind: string,
+  ctx: { userType: string; viewedAt: number | null; at: number; surface: TripTapSurface },
+) {
+  track("trip_tap", tripTapProps(kind, ctx));
 }
 
 /** Formats milliseconds as "m:ss" (or whole minutes when >= 1 hour). */

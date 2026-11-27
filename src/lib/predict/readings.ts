@@ -91,9 +91,12 @@ export async function hitPublicLimits(
   ipHash: string | null | undefined,
   now: number,
 ): Promise<{ allowed: boolean; bucket?: "ip" | "device" }> {
-  const ip = await limiters.ip.hit(ipRateLimitKey(ipHash), now);
+  // Both buckets in one round-trip time (a refused request may count in both; it is refused anyway).
+  const [ip, device] = await Promise.all([
+    limiters.ip.hit(ipRateLimitKey(ipHash), now),
+    limiters.device.hit(rateLimitKey(deviceId, ipHash), now),
+  ]);
   if (!ip.allowed) return { allowed: false, bucket: "ip" };
-  const device = await limiters.device.hit(rateLimitKey(deviceId, ipHash), now);
   return device.allowed ? { allowed: true } : { allowed: false, bucket: "device" };
 }
 

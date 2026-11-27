@@ -22,7 +22,7 @@ import { getDirection, getPlatform, stationForCode, type LineCode } from "@/lib/
 import { MINUTE, nowMs } from "@/lib/time";
 import { randomId } from "@/lib/analytics/client";
 import { UNDO_MS, minutesBack } from "@/lib/sightings/client";
-import { formatToastSeconds } from "@/lib/journey/trip-helpers";
+import { formatToastSeconds, trackTripTap } from "@/lib/journey/trip-helpers";
 import { journeyLines } from "@/lib/disruptions";
 import type { DictKey } from "@/lib/i18n";
 import { useAnalytics } from "../analytics/analytics-provider";
@@ -76,6 +76,10 @@ export function OwnerHome({
 }) {
   const { t, locale, href } = useI18n();
   const { track } = useAnalytics();
+  const viewedAt = useRef<number | null>(null);
+  useEffect(() => {
+    viewedAt.current ??= Date.now();
+  }, []);
   const [key, setKey] = useState(initialKey ?? journeys[0]?.key ?? "");
   const manual = useRef<JourneyChoice | null>(initialChoice);
   const [logged, setLogged] = useState<Logged[]>(today);
@@ -221,6 +225,8 @@ export function OwnerHome({
     const tapped = nowMs();
     const at = opts.at ?? tapped;
     const timeSource = opts.timeSource ?? "now";
+    // At the tap, before the network (underground the save is queued; the event still counts).
+    trackTripTap(track, kind, { userType: "owner", viewedAt: viewedAt.current, at: tapped, surface: "home" });
     const usesPlatform = kind === "at_platform" || kind === "board" || kind === "alight";
     const step: Step | undefined = steps.slice(nextIdx).find((s) => s.kind === kind) ?? steps.find((s) => s.kind === kind);
     const platform = usesPlatform && selected ? getPlatform(selected.station) : step?.station ? getPlatform(step.station) : undefined;

@@ -116,7 +116,7 @@ export function AddReading({ defaultStation, defaultDirection }: { defaultStatio
                   className={`btn min-h-16 flex-col items-start gap-1 text-left ${on ? "btn-primary" : "btn-secondary"}`}
                 >
                   {multiLine && (
-                    <span className="chip text-[10px] text-white" style={{ background: c.color }}>
+                    <span className="chip text-xs text-white" style={{ background: c.color }}>
                       {c.station}
                     </span>
                   )}
@@ -161,6 +161,7 @@ export function AddReading({ defaultStation, defaultDirection }: { defaultStatio
           <h2 className="text-sm font-semibold text-muted">{t("add.orBoarded")}</h2>
           <BoardingButtons
             key={`b-${picked.station}-${picked.direction}`}
+            surface="log"
             station={picked.station}
             line={picked.line}
             direction={picked.direction}

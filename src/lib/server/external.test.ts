@@ -1,6 +1,56 @@
-import { describe, expect, it } from "vitest";
-import { affectedLines, parseAlerts, parseCrowd, pausedLines } from "./lta";
+import { afterEach, describe, expect, it } from "vitest";
+import { affectedLines, clearLtaCache, crowdForStations, lineAlerts, parseAlerts, parseCrowd, pausedLines } from "./lta";
 import { parseTwoHour } from "./weather";
+
+describe("LTA requests", () => {
+  const savedKey = process.env.LTA_ACCOUNT_KEY;
+  afterEach(() => {
+    clearLtaCache();
+    if (savedKey === undefined) delete process.env.LTA_ACCOUNT_KEY;
+    else process.env.LTA_ACCOUNT_KEY = savedKey;
+  });
+
+  it("fetches crowd levels for several lines in parallel, not one after another", async () => {
+    process.env.LTA_ACCOUNT_KEY = "test-key";
+    let open = 0;
+    let maxOpen = 0;
+    const fetchImpl = (async (url: string) => {
+      open++;
+      maxOpen = Math.max(maxOpen, open);
+      await new Promise((r) => setTimeout(r, 10));
+      open--;
+      const line = new URL(url).searchParams.get("TrainLine");
+      const station = { EWL: "EW16", NEL: "NE3", TEL: "TE17" }[line ?? ""] ?? "X";
+      return Response.json({ value: [{ Station: station, CrowdLevel: "m" }] });
+    }) as unknown as typeof fetch;
+    expect(await crowdForStations(["EW16", "NE3", "TE17"], fetchImpl)).toEqual({ EW16: "m", NE3: "m", TE17: "m" });
+    expect(maxOpen).toBe(3);
+  });
+
+  it("board, station page and predictions share one alerts fetch (in-flight dedupe)", async () => {
+    process.env.LTA_ACCOUNT_KEY = "test-key";
+    let calls = 0;
+    const fetchImpl = (async () => {
+      calls++;
+      await new Promise((r) => setTimeout(r, 5));
+      return Response.json({ value: { Status: 1, AffectedSegments: [], Message: [] } });
+    }) as unknown as typeof fetch;
+    await Promise.all([lineAlerts(fetchImpl), lineAlerts(fetchImpl), lineAlerts(fetchImpl)]);
+    expect(calls).toBe(1);
+  });
+
+  it("an LTA error is not retried on every request", async () => {
+    process.env.LTA_ACCOUNT_KEY = "test-key";
+    let calls = 0;
+    const fetchImpl = (async () => {
+      calls++;
+      throw new Error("network down");
+    }) as unknown as typeof fetch;
+    expect(await lineAlerts(fetchImpl)).toBeNull();
+    expect(await lineAlerts(fetchImpl)).toBeNull();
+    expect(calls).toBe(1);
+  });
+});
 
 // Synthetic payloads shaped like LTA DataMall / data.gov.sg responses.
 describe("LTA DataMall parsers", () => {

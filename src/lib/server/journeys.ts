@@ -13,6 +13,7 @@ import type { Prediction } from "../predict/types";
 import { publicReason } from "../predict/privacy";
 import { forecastFor, twoHourForecast } from "./weather";
 import { affectedLines, lineAlerts } from "./lta";
+import { createTtlCache } from "./swr-cache";
 
 const code = z.string().regex(PLATFORM_CODE_RE);
 export const legSchema = z.discriminatedUnion("kind", [
@@ -40,8 +41,23 @@ export type OwnerJourney = {
   sheltered: boolean;
 };
 
+/**
+ * Saved journeys change rarely (Me → edit), but /api/commute reads them on
+ * every 30 s poll before it can load predictions: kept 60 s per user on this
+ * instance, cleared when a journey is saved here.
+ */
+const JOURNEYS_TTL_MS = 60_000;
+const journeysCache = createTtlCache<OwnerJourney[]>(JOURNEYS_TTL_MS, 16);
+export function clearJourneysCache() {
+  journeysCache.clear();
+}
+
 export async function ownerJourneys(userId: string): Promise<OwnerJourney[]> {
   if (!dbConfigured()) return [];
+  return journeysCache.get(userId, () => readOwnerJourneys(userId));
+}
+
+async function readOwnerJourneys(userId: string): Promise<OwnerJourney[]> {
   const rows = await getDb()
     .select()
     .from(journey)
@@ -65,6 +81,7 @@ export async function updateJourneyLegs(userId: string, key: string, legs: Leg[]
     .update(journey)
     .set({ legs, updatedAt: new Date() })
     .where(and(eq(journey.userId, userId), eq(journey.key, key)));
+  clearJourneysCache();
 }
 
 export type PlanMode = "depart" | "leave_by" | "list";
@@ -91,12 +108,13 @@ function ridesOf(legs: Leg[]) {
 }
 
 /** `detail`: the owner sees how trains are known; the public planner gets "seen" reasons only (predict/privacy.ts). */
-export async function planJourney(legs: Leg[], mode: PlanMode, at: number, opts: { detail?: boolean } = {}): Promise<PlanResponse> {
+export async function planJourney(legs: Leg[], mode: PlanMode, at: number, opts: { detail?: boolean; fresh?: boolean } = {}): Promise<PlanResponse> {
   const rides = ridesOf(legs);
   const codes = [...new Set(rides.map((r) => r.from))];
   const lines = [...new Set(rides.map((r) => r.line))];
   const [data, forecast, alerts] = await Promise.all([
-    predictionData(codes, lines, at),
+    // The owner's plans read fresh (own taps at once); public plans share the 15 s read cache.
+    predictionData(codes, lines, at, { fresh: Boolean(opts.detail || opts.fresh) }),
     twoHourForecast(),
     lineAlerts().catch(() => null),
   ]);
@@ -123,14 +141,29 @@ export async function planJourney(legs: Leg[], mode: PlanMode, at: number, opts:
 }
 
 /**
+ * Every prediction input a journey needs (fresh: the owner's own taps show
+ * at once). Depends only on the legs, so /trip starts it in parallel with
+ * reading today's taps. Null when the database fails.
+ */
+export function journeyPredictionData(journey: OwnerJourney, now: number): Promise<PredictionData | null> {
+  const rides = ridesOf(journey.legs);
+  return predictionData([...new Set(rides.map((r) => r.from))], [...new Set(rides.map((r) => r.line))], now, { fresh: true }).catch(() => null);
+}
+
+/**
  * Owner Home: next departures + "leave now" for the remaining legs of a
  * journey. Reads observations fresh every call, so a reading saved a
  * moment ago becomes the same-day anchor immediately.
  */
-export async function commuteFor(journey: OwnerJourney, progress: CommuteProgress, now: number): Promise<CommuteView> {
-  // Load predictions for all rides in the journey so transfer platforms are known.
+export async function commuteFor(
+  journey: OwnerJourney,
+  progress: CommuteProgress,
+  now: number,
+  opts: { data?: Promise<PredictionData | null> } = {},
+): Promise<CommuteView> {
+  // Predictions for all rides in the journey so transfer platforms are known (maybe already loading).
   const allRides = ridesOf(journey.legs);
-  const data = await predictionData([...new Set(allRides.map((r) => r.from))], [...new Set(allRides.map((r) => r.line))], now).catch(() => null);
+  const data = await (opts.data ?? journeyPredictionData(journey, now));
   const source = data ? sourceFor(data) : predictionSource([], undefined);
   const view = commuteView(journey.key, journey.legs, progress, source, now);
   if (data) {

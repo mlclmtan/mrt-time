@@ -14,6 +14,7 @@ import { orderStationPlatforms, recordStationUse } from "@/lib/stations/usage";
 import { useAnalytics } from "../analytics/analytics-provider";
 import { useI18n } from "../i18n";
 import { getSnapshot, saveSnapshot, ageLabel } from "@/lib/snapshot-cache";
+import { boardUrl, needsFirstBoardFetch } from "@/lib/board-fetch";
 import { DirectionTimes } from "./direction-times";
 import { QuickEntry } from "./quick-entry";
 import { SeenToday } from "./seen-today";
@@ -36,8 +37,10 @@ export function LiveBoard({ slug, initial }: { slug: string; initial: Payload })
   const [revalidating, setRevalidating] = useState(false);
   const [now, setNow] = useState(() => initial.board?.now ?? 0);
   const [mine, setMine] = useState<Observation[]>([]);
-  const loadRef = useRef<() => Promise<void>>(async () => {});
-  const { track } = useAnalytics();
+  const loadRef = useRef<(opts?: { fresh?: boolean }) => Promise<void>>(async () => {});
+  const { track, userType } = useAnalytics();
+  const owner = userType === "owner";
+  const initialNow = useRef(initial.board?.now ?? null);
   const trackRef = useRef(track);
   useEffect(() => {
     trackRef.current = track;
@@ -57,10 +60,10 @@ export function LiveBoard({ slug, initial }: { slug: string; initial: Payload })
   useEffect(() => {
     let stopped = false;
     let hiddenAt: number | null = null;
-    const load = async () => {
+    const load = async (opts: { fresh?: boolean } = {}) => {
       setRevalidating(true);
       try {
-        const res = await fetch(`/api/board?station=${encodeURIComponent(slug)}`, { cache: "no-store" });
+        const res = await fetch(boardUrl(slug, { owner, fresh: opts.fresh }), { cache: "no-store" });
         if (!res.ok) throw new Error(String(res.status));
         const body = (await res.json()) as Payload;
         if (stopped) return;
@@ -85,7 +88,8 @@ export function LiveBoard({ slug, initial }: { slug: string; initial: Payload })
     const first = setTimeout(() => {
       setNow(Date.now());
       setMine(myReadings(Date.now()));
-      void load();
+      // The server just rendered the visitors' board: no second request for the same answer.
+      if (needsFirstBoardFetch(initialNow.current, Date.now(), owner)) void load();
     }, 0);
     const poll = setInterval(() => document.visibilityState === "visible" && void load(), POLL_MS);
     const onVisible = () => {
@@ -106,15 +110,15 @@ export function LiveBoard({ slug, initial }: { slug: string; initial: Payload })
       clearInterval(poll);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [slug]);
+  }, [slug, owner]);
 
-  // Saved: show exact times at once (own reading), then re-fetch for everyone's view.
+  // Saved: show exact times at once (own reading), then re-fetch (fresh, past every cache) for everyone's view.
   const onSaved = useCallback(() => {
     recordStationUse(slug, Date.now(), "reading");
     const at = nowMs();
     setNow(at);
     setMine(myReadings(at));
-    void loadRef.current();
+    void loadRef.current({ fresh: true });
   }, [slug]);
 
   const refresh = useCallback(async () => {
@@ -122,7 +126,7 @@ export function LiveBoard({ slug, initial }: { slug: string; initial: Payload })
     setRefreshing(true);
     setNow(nowMs());
     setMine(myReadings(nowMs()));
-    await loadRef.current();
+    await loadRef.current({ fresh: true });
     setRefreshing(false);
   }, [track]);
 
@@ -173,7 +177,7 @@ export function LiveBoard({ slug, initial }: { slug: string; initial: Payload })
           type="button"
           onClick={() => void refresh()}
           disabled={refreshing}
-          className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 font-semibold disabled:opacity-60"
+          className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-line px-3.5 font-semibold disabled:opacity-60"
         >
           <RefreshCw size={12} aria-hidden className={refreshing ? "animate-spin" : undefined} /> {t("board.refresh")}
         </button>
@@ -371,7 +375,7 @@ function DirectionRow({
                 onClick={() => setScreenOpen(false)}
                 className="min-h-[44px] px-3 text-xs text-muted hover:text-foreground active:scale-95 flex items-center"
               >
-                {locale === "zh-Hant" ? "取消" : "Cancel"}
+                {t("common.cancel")}
               </button>
             </div>
           )}

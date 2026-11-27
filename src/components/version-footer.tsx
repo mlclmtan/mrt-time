@@ -6,7 +6,7 @@ import { currentBuild, versionLabel, type BuildInfo } from "@/lib/build-info";
  */
 export function VersionFooter({ build = currentBuild(), className = "" }: { build?: BuildInfo; className?: string }) {
   return (
-    <footer className={`tabular text-[11px] text-muted ${className}`} aria-label="Version">
+    <footer className={`tabular text-xs text-muted ${className}`} aria-label="Version">
       <small>{versionLabel(build)}</small>
     </footer>
   );

@@ -87,9 +87,12 @@ describe("owner Home layout (H2) and next step (F10)", () => {
     expect(shell).toContain("<FeedbackLink");
     const settings = readFileSync(new URL("../../app/settings/page.tsx", import.meta.url), "utf8");
     expect(settings).toContain("<FeedbackLink");
-    // The dialog the links open is still mounted site-wide.
+    // The dialog the links open is still mounted site-wide (v3.2: loaded on idle, or at once on the first tap).
     const layout = readFileSync(new URL("../../app/layout.tsx", import.meta.url), "utf8");
-    expect(layout).toContain("<FeedbackWidget");
+    expect(layout).toContain("<IdleWidgets");
+    const idle = readFileSync(new URL("../voc/idle-widgets.tsx", import.meta.url), "utf8");
+    expect(idle).toContain("<FeedbackWidget startOpen={openFeedback}");
+    expect(idle).toContain("OPEN_FEEDBACK_EVENT");
   });
 
   for (const clock of ["11:19", "12:10"]) {

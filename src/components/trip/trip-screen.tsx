@@ -40,6 +40,10 @@ import {
   getRailNodeStatus,
   primaryActionForTrip,
   sgtClockSeconds,
+  trackTripTap,
+  tripTapStep,
+  tripLeaveState,
+  catchableArrivals,
 } from "@/lib/journey/trip-helpers";
 import type { Logged } from "../owner/owner-home";
 import type { DictKey } from "@/lib/i18n";
@@ -247,6 +251,9 @@ export function TripScreen({
     const tapped = nowMs();
     const at = overrideAt ?? tapped;
     const clientId = randomId();
+    // At the tap, before the network (primary and secondary buttons alike).
+    trackTripTap(track, kind, { userType, viewedAt: viewMountedAt.current, at: tapped, surface: "trip" });
+    addBreadcrumb(`tap:${tripTapStep(kind)}`);
 
     const usesPlatform = kind === "board" || kind === "alight" || kind === "at_platform";
     const stationCode = usesPlatform ? primaryAction.station : undefined;
@@ -407,8 +414,14 @@ export function TripScreen({
     }));
   }, [currentPred, now, currentLine]);
 
-  const nextArrival = currentArrivals[0];
-  const thenArrivals = currentArrivals.slice(1, 3);
+  // Before leaving: the next departure he can still catch (a missed one moves on to the next),
+  // and its train — not the platform's literal next train, which he can't reach from home.
+  const idle = progress.state === "idle";
+  const leave = idle ? tripLeaveState(shownView?.rows ?? [], now) : null;
+  const catchable = useMemo(() => (idle ? catchableArrivals(shownView?.rows ?? [], now) : []), [idle, shownView?.rows, now]);
+  const shownArrivals = catchable.length ? catchable : currentArrivals;
+  const nextArrival = shownArrivals[0];
+  const thenArrivals = shownArrivals.slice(1, 3);
 
   // Transfer train prediction when on board
   const transferInfo = useMemo(() => {
@@ -470,10 +483,6 @@ export function TripScreen({
       catchResult,
     };
   }, [progress.state, currentRideIndex, rides, mine, now, currentRide, journey, shownView?.predictions, locale]);
-
-  // Pre-departure "Leave in m:ss"
-  const firstLeaveRow = shownView?.rows[0];
-  const leaveTimeMs = firstLeaveRow ? firstLeaveRow.leaveAt - now : null;
 
   // Door tip for current leg
   const doorTip = currentRide?.tip ?? primaryAction.doorTip;
@@ -537,12 +546,12 @@ export function TripScreen({
               </span>
             )}
             {!isRevalidating && snapshotSavedAt && ageLabel(snapshotSavedAt, now, locale) && (
-              <span className="chip bg-warn/15 text-warn text-[11px] px-2 py-0.5">
+              <span className="chip bg-warn/15 text-warn text-xs px-2 py-0.5">
                 {ageLabel(snapshotSavedAt, now, locale)}
               </span>
             )}
             {staleAt && (
-              <span className="chip bg-warn/15 text-warn text-[11px] px-2 py-0.5">
+              <span className="chip bg-warn/15 text-warn text-xs px-2 py-0.5">
                 {t("trip.now.offline", { time: clock(staleAt) })}
               </span>
             )}
@@ -594,14 +603,14 @@ export function TripScreen({
                       {status === "done" && <Check size={9} strokeWidth={3} />}
                     </div>
                     <span
-                      className="chip text-[9px] font-bold text-white rounded px-1 leading-tight"
+                      className="chip text-xs font-bold text-white rounded px-1 leading-tight"
                       style={{ background: lineColor }}
                     >
                       {node.code}
                     </span>
                   </div>
                   <span
-                    className={`text-[10px] mt-0.5 truncate max-w-[70px] ${
+                    className={`text-xs leading-tight mt-0.5 truncate max-w-[76px] ${
                       status === "current" ? "font-bold text-foreground" : "text-muted"
                     }`}
                   >
@@ -628,7 +637,7 @@ export function TripScreen({
 
       {/* 2. MIDDLE "NOW" CARD FOR CURRENT PLATFORM */}
       <div className="flex-1 min-h-0 flex flex-col my-1 sm:my-2">
-        <div className="panel rise p-3.5 sm:p-4 rounded-2xl flex flex-col justify-between border border-line flex-1 min-h-0">
+        <div className="panel p-3.5 sm:p-4 rounded-2xl flex flex-col justify-between border border-line flex-1 min-h-0">
           {/* A. If ON BOARD a leg with a transfer: SHOW ARRIVAL + TRANSFER BOARD */}
           {progress.state === "on_board" && transferInfo ? (
             <div className="space-y-3">
@@ -662,7 +671,7 @@ export function TripScreen({
                 <div className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-1.5">
                     <span
-                      className="chip px-1 text-[10px] font-bold text-white rounded"
+                      className="chip px-1 text-xs font-bold text-white rounded"
                       style={{ background: LINES[transferInfo.line as LineCode]?.color }}
                     >
                       {transferInfo.line}
@@ -671,7 +680,7 @@ export function TripScreen({
                       {transferInfo.platformCode} → {transferInfo.destination}
                     </span>
                   </div>
-                  <span className="text-muted text-[11px]">
+                  <span className="text-muted text-xs">
                     {t("trip.now.transferWalk", {
                       min: transferInfo.transferMin,
                       platform: transferInfo.platformCode,
@@ -703,7 +712,7 @@ export function TripScreen({
                           {train.clock}
                         </span>
                         <span
-                          className={`text-[11px] font-semibold mt-0.5 ${
+                          className={`text-xs font-semibold mt-0.5 ${
                             isTarget
                               ? "text-go font-bold"
                               : isMissed
@@ -790,8 +799,8 @@ export function TripScreen({
               </p>
             </div>
           ) : (
-            /* D. WAITING / AT PLATFORM / IDLE / BETWEEN TRANSFERS */
-            <div className="space-y-3">
+            /* D. WAITING / AT PLATFORM / IDLE / BETWEEN TRANSFERS (gaps 10px: the ≥ 17px leave row still fits 375×667) */
+            <div className="space-y-2.5">
               {/* Platform Header */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -810,19 +819,19 @@ export function TripScreen({
                 </span>
               </div>
 
-              {/* Pre-departure Leave In Header when idle */}
-              {progress.state === "idle" && leaveTimeMs != null && (
-                <div className="flex items-center justify-between text-sm font-semibold text-accent">
-                  <span>
-                    {leaveTimeMs > 30_000
-                      ? t("trip.now.leaveIn", { time: formatCountdown(leaveTimeMs) })
-                      : leaveTimeMs >= 0
+              {/* Before leaving (one ≥ 17px row): "Leave in m:ss" for the next departure he can still catch */}
+              {leave && (
+                <div className="flex items-baseline justify-between gap-2 text-[17px] font-semibold text-accent" data-leave={leave.kind}>
+                  <span className="tabular" aria-live="off">
+                    {leave.kind === "leave_in"
+                      ? t(leave.missed ? "trip.now.missedLeaveIn" : "trip.now.leaveIn", { time: formatCountdown(leave.ms) })
+                      : leave.kind === "leave_now"
                         ? t("trip.now.leaveNow")
-                        : t("trip.now.missed", { time: nextArrival?.clock ?? "" })}
+                        : t("trip.now.missedOnly")}
                   </span>
-                  {firstLeaveRow && (
-                    <span className="text-xs text-muted font-normal tabular">
-                      {t("trip.now.leaveBy", { time: clock(firstLeaveRow.leaveAt) })}
+                  {leave.kind !== "departed" && (
+                    <span className="text-[15px] text-muted font-normal tabular shrink-0">
+                      {t("trip.now.leaveBy", { time: clock(leave.row.leaveAt) })}
                     </span>
                   )}
                 </div>
@@ -905,22 +914,7 @@ export function TripScreen({
         {/* ONE FULL-WIDTH PRIMARY BUTTON ≥ 72px */}
         <button
           type="button"
-          onClick={() => {
-            const kind = primaryAction.kind;
-            const step: "at_platform" | "boarded" | "alighted" | "arrived" =
-              kind === "board"
-                ? "boarded"
-                : kind === "alight"
-                  ? "alighted"
-                  : kind === "at_platform"
-                    ? "at_platform"
-                    : "arrived";
-            const journey_type: "owner_saved" | "public" = userType === "owner" ? "owner_saved" : "public";
-            const ms_since_view = Math.max(0, viewMountedAt.current != null ? now - viewMountedAt.current : 0);
-            track("trip_tap", { step, journey_type, ms_since_view });
-            addBreadcrumb(`tap:${step}`);
-            void logTap(kind);
-          }}
+          onClick={() => void logTap(primaryAction.kind)}
           className="btn btn-primary w-full h-[72px] min-h-[72px] text-xl font-bold rounded-2xl shadow-lg ring-4 ring-led/30 flex items-center justify-center gap-3 cursor-pointer"
         >
           <Check size={26} strokeWidth={3} className="shrink-0" />
@@ -1019,7 +1013,7 @@ export function TripScreen({
                 type="button"
                 onClick={() => setScreenSaysOpen(false)}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center text-muted hover:text-foreground"
-                aria-label="Close"
+                aria-label={t("common.close")}
               >
                 <X size={20} />
               </button>
@@ -1061,7 +1055,7 @@ export function TripScreen({
                 type="button"
                 onClick={() => setWrongTimeOpen(false)}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center text-muted hover:text-foreground"
-                aria-label="Close"
+                aria-label={t("common.close")}
               >
                 <X size={20} />
               </button>

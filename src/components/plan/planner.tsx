@@ -7,6 +7,7 @@ import { BUS_APP_URL } from "@/lib/disruptions";
 import { LINES, PLATFORMS } from "@/lib/network/data";
 import { clock } from "@/lib/format";
 import { sgtClock } from "@/lib/time";
+import { planUrl } from "@/lib/board-fetch";
 import { useAnalytics } from "../analytics/analytics-provider";
 import { useI18n } from "../i18n";
 import { DisruptionCheck } from "./disruption-check";
@@ -46,7 +47,7 @@ export function Planner({
   remindersAvailable?: boolean;
 }) {
   const { t } = useI18n();
-  const { track } = useAnalytics();
+  const { track, userType } = useAnalytics();
   const [journey, setJourney] = useState(defaultJourney ?? journeys[0]?.key ?? "");
   const [from, setFrom] = useState(defaultFrom);
   const [to, setTo] = useState(defaultTo);
@@ -79,7 +80,7 @@ export function Planner({
       const id = ++seq.current;
       setBusy(true);
       setError(null);
-      const res = await fetch(`/api/plan?${q}`, { cache: "no-store" }).catch(() => null);
+      const res = await fetch(planUrl(q, { owner: userType === "owner" }), { cache: "no-store" }).catch(() => null);
       if (id !== seq.current) return; // a newer query superseded this one
       setBusy(false);
       if (!res?.ok) {
@@ -108,7 +109,7 @@ export function Planner({
       });
       track("journey_view", saved ? { journey_type: "owner_saved", journey_key: saved } : { journey_type: "public" });
     },
-    [t, track],
+    [t, track, userType],
   );
 
   // Plan on load, then re-plan (debounced) whenever an input changes.
@@ -191,7 +192,7 @@ export function Planner({
           </div>
         </fieldset>
         <label className="text-sm text-muted">
-          {t("plan.time")} <span className="text-[11px]">(SGT)</span>
+          {t("plan.time")} <span className="text-xs">(SGT)</span>
           <span className="mt-1 flex gap-2">
             <input type="time" className="field" value={time} onChange={(e) => edit(setTime)(e.target.value)} />
             <button type="button" className="btn btn-secondary shrink-0 px-3 py-2 text-sm" onClick={setNowTime}>

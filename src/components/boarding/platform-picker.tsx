@@ -96,7 +96,7 @@ export function PlatformPicker({
                     }}
                   >
                     {multiLine && (
-                      <span className="chip text-[10px] text-white" style={{ background: c.color }}>
+                      <span className="chip text-xs text-white" style={{ background: c.color }}>
                         {c.station}
                       </span>
                     )}

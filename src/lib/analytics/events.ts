@@ -149,7 +149,8 @@ export const EVENT_SCHEMAS = {
   }),
   // Health telemetry (first-party only)
   client_error: z.strictObject({
-    kind: z.enum(["error", "rejection", "boundary"]),
+    /** `third_party`: cross-origin "Script error." / another origin's or an extension's file (health.ts); symptom rules skip it. */
+    kind: z.enum(["error", "rejection", "boundary", "third_party"]),
     msg: z
       .string()
       .max(200)
@@ -180,6 +181,8 @@ export const EVENT_SCHEMAS = {
     step: z.enum(["at_platform", "boarded", "alighted", "arrived"]),
     journey_type: z.enum(["owner_saved", "public"]),
     ms_since_view: z.number().int().min(0).max(86_400_000),
+    /** Where the tap happened (v3.2): Trip screen, owner Home, a station board, or the Log tab. */
+    surface: z.enum(["trip", "home", "station", "log"]).optional(),
   }),
   tap_correction: z.strictObject({
     minutes: z.union([z.literal(-1), z.literal(-2), z.literal(-5)]),
@@ -209,6 +212,24 @@ export type FirstPartyOnlyEventName = (typeof FIRST_PARTY_ONLY_EVENTS)[number];
 
 export function isFirstPartyOnly(name: string): name is FirstPartyOnlyEventName {
   return (FIRST_PARTY_ONLY_EVENTS as readonly string[]).includes(name);
+}
+
+/**
+ * Stored first-party even without consent, aggregate-only (no device or
+ * session id: ingest.ts): the health events, plus the three tap events the
+ * Trip screen is measured by (no location, no free text). Unlike the health
+ * events these still reach GA4 when consent is given; never Meta.
+ */
+export const CONSENT_FREE_EVENTS = [...FIRST_PARTY_ONLY_EVENTS, "trip_tap", "tap_correction", "tap_undo"] as const;
+
+export function isConsentFree(name: string) {
+  return (CONSENT_FREE_EVENTS as readonly string[]).includes(name);
+}
+
+/** Where an event may go: our own event_log, and/or GA4 / Meta (third party, consent only). */
+export function shouldSend(name: string, consent: { analytics: boolean; marketing: boolean }) {
+  const any = consent.analytics || consent.marketing;
+  return { firstParty: any || isConsentFree(name), thirdParty: any && !isFirstPartyOnly(name) };
 }
 
 export type EventName = keyof typeof EVENT_SCHEMAS;

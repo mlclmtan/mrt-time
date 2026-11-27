@@ -4,7 +4,7 @@ import { localePath } from "@/lib/i18n";
 import { LanguageSwitch } from "./language-switch";
 import { UpdateBanner, VersionTag } from "./update-banner";
 import { BrandMark } from "./brand-mark";
-import { FeedbackLink } from "./voc/feedback-widget";
+import { FeedbackLink } from "./voc/feedback-link";
 
 export { AppMain } from "./app-main";
 
@@ -14,7 +14,8 @@ export async function SiteHeader({ signedIn = false }: { signedIn?: boolean } = 
   return (
     <header className="safe-top shrink-0 border-b border-line bg-bg px-4">
       <UpdateBanner />
-      <div className="flex items-center justify-between gap-3 py-3">
+      {/* 44px targets with 4px padding: the bar is no taller than before (was 36px + 12px padding). */}
+      <div className="flex items-center justify-between gap-3 py-1">
         <Link href={href("/")} className="flex items-center gap-2 font-bold tracking-tight">
           <BrandMark />
           <span>{t("app.name")}</span>
@@ -23,7 +24,7 @@ export async function SiteHeader({ signedIn = false }: { signedIn?: boolean } = 
           {!signedIn && (
             <Link
               href={href("/sign-in")}
-              className="inline-flex min-h-[36px] items-center rounded-full bg-led px-3.5 text-sm font-semibold text-[#0f1316] active:scale-95"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-led px-4 text-sm font-semibold text-[#0f1316] active:scale-95"
             >
               {t("nav.signIn")}
             </Link>

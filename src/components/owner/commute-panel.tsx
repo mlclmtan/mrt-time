@@ -5,6 +5,7 @@ import { LINES } from "@/lib/network/data";
 import { clock, confidenceClass, reasonText } from "@/lib/format";
 import { MINUTE } from "@/lib/time";
 import type { T } from "@/lib/i18n";
+import { activeDeparture, LEAVE_NOW_MS } from "@/lib/journey/trip-helpers";
 import { useI18n } from "../i18n";
 
 /** "4:07" (m:ss) under an hour, else whole minutes. */
@@ -17,7 +18,7 @@ function countdown(ms: number) {
 function LineChip({ line }: { line: string }) {
   const color = LINES[line as keyof typeof LINES]?.color ?? "#888";
   return (
-    <span className="chip shrink-0 px-1.5 text-[10px] text-white" style={{ background: color }}>
+    <span className="chip shrink-0 px-1.5 text-xs text-white" style={{ background: color }}>
       {line}
     </span>
   );
@@ -50,25 +51,9 @@ function rideReason(t: T, r: RideCell, now: number, locale: "en" | "zh-Hant") {
   return r.reason.code === "historical_anchor" || r.headwayMin == null ? base : `${base} · ${t("commute.every", { n: r.headwayMin })}`;
 }
 
-/** "Leave now" only in the last 30 s before leave-by. */
-export const LEAVE_NOW_MS = 30_000;
-
-/**
- * Resolves the departure row to display in the main card.
- * Once "leave by" for the first departure row has passed, returns the
- * NEXT departure the rider can still catch (leaveAt > now).
- */
-export function activeDeparture(
-  rows: DepartureRow[],
-  defaultLeaveNow: DepartureRow | null,
-  now: number,
-): DepartureRow | null {
-  if (!rows.length) return defaultLeaveNow;
-  const first = rows[0];
-  if (!now || now <= first.leaveAt) return first;
-  const nextCatchable = rows.find((r) => r.leaveAt > now);
-  return nextCatchable ?? rows[rows.length - 1] ?? defaultLeaveNow;
-}
+// Shared with the Trip screen (lib/journey/trip-helpers.ts): once "leave by"
+// for the first departure has passed, the NEXT departure he can still catch.
+export { activeDeparture, LEAVE_NOW_MS };
 
 /**
  * Header of the pre-departure card: "Leave in m:ss" while leave-by is more
@@ -128,7 +113,7 @@ export function CommutePanel({
         </p>
       )}
 
-      <section aria-labelledby="leave-now" className="panel rise p-4">
+      <section aria-labelledby="leave-now" className="panel p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="leave-now" className="font-semibold tabular" aria-live="off">
             {idle ? leaveHeader(t, rows, now) : t("commute.continueNow")}

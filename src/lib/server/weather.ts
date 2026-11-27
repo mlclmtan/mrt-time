@@ -2,7 +2,9 @@
  * data.gov.sg 2-hour forecast (free; an optional DATA_GOV_SG_API_KEY raises
  * rate limits). Cached 10 min.
  */
-const URL_2H = "https://api-open.data.gov.sg/v2/real-time/api/two-hr-forecast";
+import { createSwrCache } from "./swr-cache";
+
+const URL_2H ="https://api-open.data.gov.sg/v2/real-time/api/two-hr-forecast";
 const TTL_MS = 10 * 60_000;
 
 export type AreaForecast = Record<string, string>;
@@ -47,10 +49,13 @@ export function forecastFor(
   return best ? { area: best.name, forecast: forecast[best.name] } : null;
 }
 
-let cache: { at: number; value: AreaForecast } | null = null;
+/** Stale-while-revalidate (see swr-cache.ts): the planner never waits on data.gov.sg for more than 1.5 s. */
+const cache = createSwrCache<AreaForecast>({ ttlMs: TTL_MS, failTtlMs: 60_000, staleMaxMs: 60 * 60_000, coldWaitMs: 1500 });
+export function clearWeatherCache() {
+  cache.clear();
+}
 export async function twoHourForecast(fetchImpl: typeof fetch = fetch): Promise<AreaForecast | null> {
-  if (cache && Date.now() - cache.at < TTL_MS) return cache.value;
-  try {
+  return cache.get("2h", async () => {
     const key = process.env.DATA_GOV_SG_API_KEY?.trim();
     const res = await fetchImpl(URL_2H, {
       headers: key ? { "x-api-key": key } : {},
@@ -58,12 +63,8 @@ export async function twoHourForecast(fetchImpl: typeof fetch = fetch): Promise<
     });
     if (!res.ok) return null;
     const body = await res.json();
-    const value = parseTwoHour(body);
     const areas = parseAreaLocations(body);
     if (areas.length) areaLocations = areas;
-    cache = { at: Date.now(), value };
-    return value;
-  } catch {
-    return null;
-  }
+    return parseTwoHour(body);
+  });
 }

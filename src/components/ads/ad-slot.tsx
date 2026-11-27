@@ -9,8 +9,8 @@ import { useI18n } from "../i18n";
 import { HouseAd, type HouseAdData } from "./house-ad";
 
 const ADSENSE = adSenseFromEnv();
-/** How long AdSense gets to fill before house ads take the slot. */
-const ADSENSE_FILL_MS = 2500;
+/** Longest AdSense gets (library load on idle + fill) before house ads take the slot; "unfilled" falls back at once. */
+const ADSENSE_MAX_WAIT_MS = 8000;
 const VIEWABLE_MS = 1000;
 
 type Served = HouseAdData & { campaign: string; campaignId: number };
@@ -30,12 +30,22 @@ function adSession(consented: boolean): string {
 
 type W = Window & { adsbygoogle?: unknown[] };
 
+type SlotProps = { placement: AdPlacement; station?: string; className?: string };
+
 /**
  * A reserved-height ad slot (no layout shift). Loads only when near the
  * viewport. AdSense first where configured and consented; house ads fill
  * whatever AdSense leaves unfilled and the dedicated "Sponsored" slot.
+ * The owner and analysts never see a slot at all (no reserved space, no
+ * house-ad request, no impression counted).
  */
-export function AdSlot({ placement, station, className = "" }: { placement: AdPlacement; station?: string; className?: string }) {
+export function AdSlot(props: SlotProps) {
+  const { userType } = useAnalytics();
+  if (userType !== "visitor") return null;
+  return <VisitorAdSlot {...props} />;
+}
+
+function VisitorAdSlot({ placement, station, className = "" }: SlotProps) {
   const { t, locale, href } = useI18n();
   const { consent, userType, track, deviceId } = useAnalytics();
   const box = useRef<HTMLDivElement>(null);
@@ -89,13 +99,18 @@ export function AdSlot({ placement, station, className = "" }: { placement: AdPl
       const w = window as W;
       (w.adsbygoogle = w.adsbygoogle || []).push({});
     } catch {}
-    const id = setTimeout(() => {
-      if (ins.current?.getAttribute("data-ad-status") !== "filled") {
+    // The library loads on idle (lazyOnload): wait for its verdict ("filled" / "unfilled") rather than a fixed time.
+    const started = Date.now();
+    const id = setInterval(() => {
+      const status = ins.current?.getAttribute("data-ad-status");
+      if (status === "filled") return clearInterval(id);
+      if (status === "unfilled" || Date.now() - started > ADSENSE_MAX_WAIT_MS) {
+        clearInterval(id);
         setAdsenseMissed(true);
         setMode({ kind: "waiting" });
       }
-    }, ADSENSE_FILL_MS);
-    return () => clearTimeout(id);
+    }, 250);
+    return () => clearInterval(id);
   }, [adsenseSlot]);
 
   const ad = mode.kind === "house" ? mode.ad : null;
@@ -165,7 +180,7 @@ export function AdSlot({ placement, station, className = "" }: { placement: AdPl
       {ad && <HouseAd ad={ad} locale={locale} onClick={() => (track("ad_click", params!), flush())} />}
       {mode.kind === "none" && (
         <Link href={href("/media-kit")} className="panel flex h-full w-full max-w-sm flex-col items-center justify-center gap-1 p-4 text-center text-sm text-muted">
-          <span className="text-[10px] tracking-wide uppercase">{t("ads.label")}</span>
+          <span className="text-xs tracking-wide uppercase">{t("ads.label")}</span>
           <span className="font-semibold text-ink">{t("ads.yourAdHere")}</span>
           <span>{t("ads.mediaKit")}</span>
         </Link>

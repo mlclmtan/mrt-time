@@ -131,8 +131,9 @@ describe("station board view-model", () => {
       const html = renderToStaticMarkup(createElement(DirectionTimes, { view, now }));
       const approx = html.match(/≈\d\d:\d\d/g) ?? [];
       const pm = html.match(/>±\d+ min</g) ?? [];
-      expect(approx).toHaveLength(3);
-      expect(pm).toHaveLength(3);
+      // Next + two Then (sm+), and the two Then again in the phone line (v3.2): each ≈ with its ±.
+      expect(approx).toHaveLength(5);
+      expect(pm).toHaveLength(5);
       expect(html).not.toMatch(/>±\d+</);
       // Trains seen today: "(±1 min)".
       const seen = renderToStaticMarkup(createElement(SeenToday, { trains: [{ at: at(NOV10, "10:14"), how: "passed", from: "EW15", spreadMin: 1 }] }));
