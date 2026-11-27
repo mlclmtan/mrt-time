@@ -84,6 +84,8 @@ export const v3En = {
   "stations.action.pin": "Pin station",
   "stations.action.unpin": "Unpin station",
   "stations.nextTrain": "Next train",
+  "stations.index.label": "Alphabetical station index",
+  "stations.index.jump": "Jump to {letter}",
 
   // Station page (t8)
   "station.subtitle": "Next trains towards each terminal · tap “I boarded” when you get on",
@@ -218,6 +220,8 @@ export const v3Zh: Record<keyof typeof v3En, string> = {
   "stations.action.pin": "釘選車站",
   "stations.action.unpin": "取消釘選車站",
   "stations.nextTrain": "下一班車",
+  "stations.index.label": "車站字母索引",
+  "stations.index.jump": "跳至 {letter}",
 
   // Station page (t8)
   "station.subtitle": "往各終點站的下一班車 · 上車時點擊「我上車了」",

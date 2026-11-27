@@ -3,13 +3,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { StationsList } from "./stations-list";
 import { I18nProvider } from "./i18n";
 import { AnalyticsProvider } from "./analytics/analytics-provider";
-import { getLineGroups } from "@/lib/stations/list";
+import { getLineGroups, groupStationsByLetter, type StationTab } from "@/lib/stations/list";
+import { STATIONS } from "@/lib/network";
 
-function renderStationsList(locale: "en" | "zh-Hant" = "en") {
+function renderStationsList(locale: "en" | "zh-Hant" = "en", initialTab?: StationTab) {
   return renderToStaticMarkup(
     <I18nProvider locale={locale}>
       <AnalyticsProvider locale={locale} userType="visitor" experiments={{}}>
-        <StationsList />
+        <StationsList initialTab={initialTab} />
       </AnalyticsProvider>
     </I18nProvider>
   );
@@ -18,8 +19,8 @@ function renderStationsList(locale: "en" | "zh-Hant" = "en") {
 describe("StationsList component", () => {
   it("renders a sticky 52px tall search field with >= 17px text", () => {
     const html = renderStationsList();
-    // Sticky wrapper
-    expect(html).toContain("sticky top-[calc(49px+env(safe-area-inset-top,0px))]");
+    // Sticky wrapper inside scrolling main
+    expect(html).toContain("sticky top-0");
     // Search input 52px tall, text 17px
     expect(html).toMatch(/<input[^>]*type="search"[^>]*class="[^"]*h-\[52px\][^"]*text-\[17px\]/);
   });
@@ -96,5 +97,41 @@ describe("StationsList component", () => {
     const foldedHeightEstimate =
       52 /* search */ + 44 /* segments */ + 56 /* empty state */ + groups.length * 56 /* folded summaries */;
     expect(foldedHeightEstimate).toBeLessThanOrEqual(2500);
+  });
+
+  it("renders sticky letter headers and vertical index in Frequent and A–Z views, including zh-Hant", () => {
+    const expectedLetters = groupStationsByLetter(STATIONS, "en").map((g) => g.letter);
+
+    for (const [locale, tab] of [
+      ["en", "frequent"],
+      ["en", "az"],
+      ["zh-Hant", "frequent"],
+      ["zh-Hant", "az"],
+    ] as const) {
+      const html = renderStationsList(locale, tab);
+      expect(html).toContain("data-letter-index");
+      expect(html).toContain("w-11");
+      expect(html).toContain("min-h-[16px]");
+      expect(html).toContain("content-visibility:auto");
+      expect(html).toContain("contain-intrinsic-size:");
+
+      for (const letter of expectedLetters) {
+        expect(html).toContain(`data-letter-group="${letter}"`);
+      }
+      // Unused letters like X or Z must not appear as groups
+      expect(html).not.toContain('data-letter-group="X"');
+      expect(html).not.toContain('data-letter-group="Z"');
+    }
+  });
+
+  it("renders uniform row height (>= 56px) and hides letter index in Near me and By line views", () => {
+    const frequentHtml = renderStationsList("en", "frequent");
+    expect(frequentHtml).toContain("h-16 min-h-[56px]");
+
+    for (const tab of ["near", "line"] as const) {
+      const html = renderStationsList("en", tab);
+      expect(html).not.toContain("data-letter-index");
+      expect(html).not.toContain("data-letter-group=");
+    }
   });
 });

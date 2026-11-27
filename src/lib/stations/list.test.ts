@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { STATIONS } from "@/lib/network";
+import { STATIONS, type Station } from "@/lib/network";
 import {
   filterStations,
   getLineGroups,
+  groupStationsByLetter,
+  letterAtOffset,
   sortAlphabetical,
   sortFrequent,
   sortNearby,
@@ -68,5 +70,76 @@ describe("Stations list helpers", () => {
     const ewGroup = groups.find((g) => g.code === "EWL");
     expect(ewGroup?.stations.length).toBeGreaterThan(10);
     expect(ewGroup?.stations.some((s) => s.slug === "outram-park")).toBe(true);
+  });
+
+  describe("groupStationsByLetter", () => {
+    const makeStation = (slug: string, en: string, zh: string): Station => ({
+      slug,
+      name: { en, "zh-Hant": zh },
+      codes: ["EW1"],
+      lat: 1.3,
+      lng: 103.8,
+    });
+
+    it("groups all 146 stations once under sorted English letters in both en and zh-Hant", () => {
+      for (const locale of ["en", "zh-Hant"] as const) {
+        const groups = groupStationsByLetter(STATIONS, locale);
+        expect(groups.length).toBeGreaterThan(15);
+
+        const letters = groups.map((g) => g.letter);
+        expect(letters).toEqual([...letters].sort((a, b) => a.localeCompare(b, "en")));
+
+        const flattened = groups.flatMap((g) => g.stations.map((s) => s.slug));
+        expect(flattened).toHaveLength(STATIONS.length);
+        expect(new Set(flattened).size).toBe(STATIONS.length);
+
+        const oneNorthGroup = groups.find((g) => g.stations.some((s) => s.slug === "one-north"));
+        expect(oneNorthGroup?.letter).toBe("O");
+      }
+    });
+
+    it("preserves stable order within each group and places non-letters under # at the end", () => {
+      const input = [
+        makeStation("b2", "Bishan", "碧山"),
+        makeStation("num1", "1-North", "一北"),
+        makeStation("a1", "Admiralty", "海軍部"),
+        makeStation("b1", "Bedok", "勿洛"),
+        makeStation("b2", "Bishan", "碧山"), // duplicate slug ignored
+        makeStation("sym", "@Depot", "車廠"),
+      ];
+
+      const groups = groupStationsByLetter(input, "zh-Hant");
+      expect(groups.map((g) => g.letter)).toEqual(["A", "B", "#"]);
+      expect(groups[0].stations.map((s) => s.slug)).toEqual(["a1"]);
+      expect(groups[1].stations.map((s) => s.slug)).toEqual(["b2", "b1"]);
+      expect(groups[2].stations.map((s) => s.slug)).toEqual(["num1", "sym"]);
+    });
+
+    it("returns empty array for empty input", () => {
+      expect(groupStationsByLetter([], "en")).toEqual([]);
+    });
+  });
+
+  describe("letterAtOffset", () => {
+    const letters = ["A", "B", "C", "D"];
+
+    it("maps vertical offsets across the strip to the corresponding letter", () => {
+      expect(letterAtOffset(0, 100, letters)).toBe("A");
+      expect(letterAtOffset(24.9, 100, letters)).toBe("A");
+      expect(letterAtOffset(25, 100, letters)).toBe("B");
+      expect(letterAtOffset(50, 100, letters)).toBe("C");
+      expect(letterAtOffset(75, 100, letters)).toBe("D");
+      expect(letterAtOffset(99.9, 100, letters)).toBe("D");
+    });
+
+    it("clamps out-of-range offsets and handles empty/invalid strips", () => {
+      expect(letterAtOffset(-20, 100, letters)).toBe("A");
+      expect(letterAtOffset(100, 100, letters)).toBe("D");
+      expect(letterAtOffset(250, 100, letters)).toBe("D");
+      expect(letterAtOffset(10, 0, letters)).toBeNull();
+      expect(letterAtOffset(10, -50, letters)).toBeNull();
+      expect(letterAtOffset(10, 100, [])).toBeNull();
+      expect(letterAtOffset(Number.NaN, 100, letters)).toBeNull();
+    });
   });
 });

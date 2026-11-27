@@ -78,6 +78,67 @@ export type LineGroup = {
   stations: Station[];
 };
 
+export type LetterGroup = {
+  letter: string;
+  stations: Station[];
+};
+
+/**
+ * Pure: groups stations by first English-name letter (A–Z, non-letter under "#").
+ * Preserves input order within each group, includes each station at most once,
+ * and sorts groups A–Z with "#" last. Even in zh-Hant mode, grouping uses the
+ * English name so the A–Z index stays consistent.
+ */
+export function groupStationsByLetter(stations: Station[], _locale: Locale = "en"): LetterGroup[] {
+  void _locale;
+  const buckets = new Map<string, Station[]>();
+  const seen = new Set<string>();
+
+  for (const s of stations) {
+    if (!s?.slug || seen.has(s.slug)) continue;
+    seen.add(s.slug);
+
+    const first = (s.name?.en ?? "").trim().charAt(0);
+    const letter = /^[A-Za-z]$/.test(first) ? first.toUpperCase() : "#";
+
+    const list = buckets.get(letter);
+    if (list) {
+      list.push(s);
+    } else {
+      buckets.set(letter, [s]);
+    }
+  }
+
+  const letters = Array.from(buckets.keys()).sort((a, b) => {
+    if (a === b) return 0;
+    if (a === "#") return 1;
+    if (b === "#") return -1;
+    return a.localeCompare(b, "en");
+  });
+
+  return letters.map((letter) => ({
+    letter,
+    stations: buckets.get(letter)!,
+  }));
+}
+
+/**
+ * Pure: maps a vertical offset `y` inside a strip of height `stripHeight`
+ * to the corresponding letter in `letters`, clamped to the strip bounds.
+ */
+export function letterAtOffset(
+  y: number,
+  stripHeight: number,
+  letters: readonly string[],
+): string | null {
+  if (!letters.length || !Number.isFinite(y) || !Number.isFinite(stripHeight) || stripHeight <= 0) {
+    return null;
+  }
+  const ratio = Math.min(1, Math.max(0, y / stripHeight));
+  const idx = Math.min(letters.length - 1, Math.floor(ratio * letters.length));
+  return letters[idx] ?? null;
+}
+
 /** Groups stations by line according to their platform line order. */
 export function getLineGroups(stationsList: Station[] = STATIONS): LineGroup[] {
   const stationMap = new Map(stationsList.map((s) => [s.slug, s]));
