@@ -192,9 +192,49 @@ describe("TripScreen (/trip)", () => {
     // Compact single-line rail nodes in landscape
     expect(html).toContain("landscape:flex-row");
 
-    // Primary button keeps portrait 72 px classes and adds >= 56 px landscape classes
+    // Primary button keeps portrait 72 px classes and adds short (60px) and landscape (>= 56px) classes
     expect(html).toContain("h-[72px] min-h-[72px]");
+    expect(html).toContain("short:h-[60px] short:min-h-[60px]");
     expect(html).toContain("landscape:h-14 landscape:min-h-[56px]");
+  });
+
+  it("renders short portrait and landscape tightening classes on card container and right-column door tip duplicate", () => {
+    const html = renderTrip(at("08:30"), []);
+
+    // Card container carries both short and landscape compact padding classes
+    const cardTag = /<div[^>]*data-trip-card[^>]*>/.exec(html)?.[0] ?? "";
+    expect(cardTag).toContain("short:p-2.5");
+    expect(cardTag).toContain("landscape:p-2");
+
+    // Minimum readable type sizes on short/landscape screens (>=32px NEXT, >=15px clock/then-times)
+    expect(html).toContain("short:text-4xl landscape:text-4xl");
+    expect(html).toContain("short:text-[15px] landscape:text-[15px]");
+    expect(html).toContain("short:hidden");
+
+    // Right column has landscape-only door tip duplicate above the primary button
+    const rightColStart = html.indexOf("data-trip-right");
+    expect(rightColStart).toBeGreaterThan(-1);
+    const rightHtml = html.slice(rightColStart);
+    expect(rightHtml).toContain("data-trip-tips-landscape");
+    expect(rightHtml).toContain("hidden landscape:flex");
+    expect(rightHtml).toContain("text-[17px]");
+    expect(rightHtml).toContain("Door 3");
+    const tipsIdx = rightHtml.indexOf("data-trip-tips-landscape");
+    const primaryIdx = rightHtml.indexOf("h-[72px]");
+    expect(tipsIdx).toBeLessThan(primaryIdx);
+  });
+
+  it("places catch hint alongside door tip in right column in landscape between transfers", () => {
+    const completedLeg1: Logged[] = [
+      { id: 1, kind: "board", at: at("08:30"), station: "EW17", line: "EWL", direction: "TO_EAST", journeyKey: "home_to_office" },
+      { id: 2, kind: "alight", at: at("08:33"), station: "EW16", line: "EWL", direction: "TO_EAST", journeyKey: "home_to_office" },
+    ];
+    const html = renderTrip(at("08:35"), completedLeg1);
+    const rightColStart = html.indexOf("data-trip-right");
+    const rightHtml = html.slice(rightColStart);
+    expect(rightHtml).toContain("data-trip-tips-landscape");
+    expect(rightHtml).toContain("Door 1");
+    expect(html).toContain("short:flex-nowrap landscape:hidden");
   });
 
   it("places transfer card in right column in landscape when on board", () => {

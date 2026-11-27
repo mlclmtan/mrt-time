@@ -513,6 +513,31 @@ export function TripScreen({
 
   const latestLoggedEvent = mine.length ? mine[mine.length - 1] : null;
 
+  const renderTipsRow = (includeCatch: boolean) => (
+    <>
+      {doorTip ? (
+        <p className="flex items-center gap-1.5 text-[17px] font-medium leading-snug text-led short:leading-tight min-w-0">
+          <DoorOpen size={18} className="shrink-0" />
+          <span>
+            {t("trip.now.doors")}: {doorTip}
+          </span>
+        </p>
+      ) : (
+        <div />
+      )}
+
+      {includeCatch && catchHint && (
+        <span
+          className={`text-[17px] font-semibold px-2.5 py-0.5 rounded-lg shrink-0 ${
+            catchHint.tight ? "bg-bad/15 text-bad" : "bg-go/15 text-go"
+          }`}
+        >
+          {catchHint.text}
+        </span>
+      )}
+    </>
+  );
+
   const transferBoardContent = transferInfo ? (
     <>
       <div className="flex items-center justify-between gap-2 text-xs">
@@ -537,7 +562,7 @@ export function TripScreen({
       </div>
 
       {/* 3 Transfer Trains with Catch indication */}
-      <div className="grid grid-cols-3 gap-2 pt-1 landscape:pt-0">
+      <div className="grid grid-cols-3 gap-2 pt-1 short:pt-0 landscape:pt-0">
         {transferInfo.trains.map((train: BoardArrival, idx: number) => {
           const isTarget = idx === transferInfo.catchResult.catchIndex;
           const isMissed =
@@ -547,7 +572,7 @@ export function TripScreen({
           return (
             <div
               key={`${train.at}-${idx}`}
-              className={`p-2 landscape:p-1.5 rounded-xl border flex flex-col items-center justify-center transition-colors ${
+              className={`p-2 short:p-1.5 landscape:p-1 rounded-xl border flex flex-col items-center justify-center transition-colors ${
                 isTarget
                   ? "bg-go/15 border-go text-go ring-2 ring-go/30"
                   : isMissed
@@ -608,7 +633,7 @@ export function TripScreen({
 
   return (
     <div
-      className="flex flex-col flex-1 min-h-0 justify-between max-w-lg mx-auto w-full py-1 sm:py-2 select-none gap-2 landscape:max-w-none landscape:grid landscape:grid-cols-2 landscape:items-stretch landscape:gap-3 landscape:py-1 landscape:h-full"
+      className="flex flex-col flex-1 min-h-0 justify-between max-w-lg mx-auto w-full py-1 sm:py-2 short:py-0.5 select-none gap-2 short:gap-1 landscape:max-w-none landscape:grid landscape:grid-cols-2 landscape:items-stretch landscape:gap-3 landscape:py-1 landscape:h-full"
       data-trip-screen
       data-trip-state={progress.state}
     >
@@ -618,7 +643,7 @@ export function TripScreen({
         className="contents landscape:flex landscape:flex-col landscape:min-h-0 landscape:gap-1"
       >
         {/* 1. TOP SECTION: Journey picker + 44px Progress rail */}
-        <div className="flex-none space-y-1">
+        <div className="flex-none space-y-1 short:space-y-0.5 landscape:space-y-0.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted">
               {t("trip.title")}
@@ -720,11 +745,14 @@ export function TripScreen({
         </div>
 
         {/* 2. MIDDLE "NOW" CARD FOR CURRENT PLATFORM */}
-        <div className="flex-1 min-h-0 flex flex-col my-1 sm:my-2 landscape:my-0">
-          <div className="panel p-3.5 sm:p-4 landscape:p-2.5 rounded-2xl flex flex-col justify-between border border-line flex-1 min-h-0">
+        <div className="flex-1 min-h-0 flex flex-col my-1 sm:my-2 short:my-0 landscape:my-0">
+          <div
+            data-trip-card
+            className="panel p-3.5 sm:p-4 short:p-2.5 landscape:p-2 rounded-2xl flex flex-col justify-between border border-line flex-1 min-h-0"
+          >
             {/* A. If ON BOARD a leg with a transfer: SHOW ARRIVAL + TRANSFER BOARD (transfer board moves to right column in landscape) */}
             {progress.state === "on_board" && transferInfo ? (
-              <div className="space-y-3 landscape:space-y-1.5">
+              <div className="space-y-3 short:space-y-1.5 landscape:space-y-1">
                 {/* Header: Next stop arrival */}
                 <div className="flex items-baseline justify-between">
                   <div className="flex items-center gap-2 min-w-0">
@@ -743,7 +771,7 @@ export function TripScreen({
                   </span>
                 </div>
 
-                <div className="text-2xl landscape:text-xl font-bold tabular led text-led">
+                <div className="text-2xl short:text-xl landscape:text-xl font-bold tabular led text-led">
                   {t("trip.now.arriving", {
                     station: transferInfo.stationName,
                     time: clock(transferInfo.arriveNextAt),
@@ -760,13 +788,13 @@ export function TripScreen({
                 )}
 
                 {/* Transfer platform next 3 trains (portrait only; in landscape shown in right column) */}
-                <div className="pt-2 border-t border-line space-y-1.5 landscape:hidden">
+                <div className="pt-2 short:pt-1.5 border-t border-line space-y-1.5 short:space-y-1 landscape:hidden">
                   {transferBoardContent}
                 </div>
               </div>
             ) : progress.state === "on_board" && !transferInfo ? (
               /* B. ON BOARD single-leg or final leg */
-              <div className="space-y-3 landscape:space-y-1.5">
+              <div className="space-y-3 short:space-y-1.5 landscape:space-y-1">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 min-w-0">
                     <span
@@ -784,11 +812,11 @@ export function TripScreen({
                   </span>
                 </div>
 
-                <div className="py-2 landscape:py-0">
+                <div className="py-2 short:py-0 landscape:py-0">
                   <span className="text-xs uppercase font-semibold text-muted tracking-wider">
                     {t("trip.now.next")}
                   </span>
-                  <div className="text-3xl landscape:text-2xl font-bold tabular led text-led">
+                  <div className="text-3xl short:text-2xl landscape:text-2xl font-bold tabular led text-led">
                     {t("trip.now.arriving", {
                       station: finalDestStationName,
                       time: clock(finalArriveAt),
@@ -797,7 +825,7 @@ export function TripScreen({
                 </div>
 
                 {doorTip && (
-                  <p className="flex items-center gap-1.5 text-[17px] font-medium leading-snug text-led">
+                  <p className="flex items-center gap-1.5 text-[17px] font-medium leading-snug text-led short:leading-tight landscape:hidden">
                     <DoorOpen size={18} className="shrink-0" />
                     <span>
                       {t("trip.now.doors")}: {doorTip}
@@ -807,11 +835,11 @@ export function TripScreen({
               </div>
             ) : progress.state === "finished" ? (
               /* C. TRIP COMPLETE / FINISHED */
-              <div className="space-y-4 py-6 landscape:space-y-1.5 landscape:py-2 text-center">
-                <div className="w-14 h-14 landscape:w-10 landscape:h-10 rounded-full bg-go/15 text-go flex items-center justify-center mx-auto">
+              <div className="space-y-4 py-6 short:space-y-2 short:py-2 landscape:space-y-1.5 landscape:py-2 text-center">
+                <div className="w-14 h-14 short:w-12 short:h-12 landscape:w-10 landscape:h-10 rounded-full bg-go/15 text-go flex items-center justify-center mx-auto">
                   <Check size={32} strokeWidth={3} />
                 </div>
-                <div className="text-2xl landscape:text-xl font-bold text-foreground">
+                <div className="text-2xl short:text-xl landscape:text-xl font-bold text-foreground">
                   {t("trip.now.arrived")}
                 </div>
                 <p className="text-base text-muted">
@@ -819,8 +847,8 @@ export function TripScreen({
                 </p>
               </div>
             ) : (
-              /* D. WAITING / AT PLATFORM / IDLE / BETWEEN TRANSFERS (gaps 10px: the ≥ 17px leave row still fits 375×667) */
-              <div className="space-y-2.5 landscape:space-y-1">
+              /* D. WAITING / AT PLATFORM / IDLE / BETWEEN TRANSFERS */
+              <div className="space-y-2.5 short:space-y-1.5 landscape:space-y-1">
                 {/* Platform Header */}
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
@@ -841,7 +869,7 @@ export function TripScreen({
 
                 {/* Before leaving (one ≥ 17px row): "Leave in m:ss" for the next departure he can still catch */}
                 {leave && (
-                  <div className="flex items-baseline justify-between gap-2 text-[17px] font-semibold text-accent landscape:leading-tight" data-leave={leave.kind}>
+                  <div className="flex items-baseline justify-between gap-2 text-[17px] font-semibold text-accent short:leading-tight landscape:leading-tight" data-leave={leave.kind}>
                     <span className="tabular" aria-live="off">
                       {leave.kind === "leave_in"
                         ? t(leave.missed ? "trip.now.missedLeaveIn" : "trip.now.leaveIn", { time: formatCountdown(leave.ms) })
@@ -858,12 +886,12 @@ export function TripScreen({
                 )}
 
                 {/* NEXT Train: BIG "N min" (≥ 32px, bold, LED style) + small clock (≥ 15px) */}
-                <div className="flex items-baseline justify-between py-1 landscape:py-0">
+                <div className="flex items-baseline justify-between py-1 short:py-0 landscape:py-0">
                   <div className="landscape:flex landscape:items-baseline landscape:gap-2">
                     <span className="text-xs uppercase font-semibold text-muted tracking-wider block landscape:inline">
                       {t("trip.now.next")}
                     </span>
-                    <span className="text-5xl font-black tabular led text-led leading-none landscape:text-4xl">
+                    <span className="text-5xl font-black tabular led text-led leading-none short:text-4xl landscape:text-4xl">
                       {nextArrival
                         ? formatCountdownMin(Math.max(0, nextArrival.at - now), locale)
                         : "—"}
@@ -871,7 +899,7 @@ export function TripScreen({
                   </div>
 
                   <div className="text-right">
-                    <span className="text-[17px] font-semibold tabular text-muted block">
+                    <span className="text-[17px] font-semibold tabular text-muted block short:text-[15px] landscape:text-[15px]">
                       {nextArrival?.clock ?? "—"}
                     </span>
                     {nextArrival?.plusMinus != null && (
@@ -882,12 +910,12 @@ export function TripScreen({
                   </div>
                 </div>
 
-                {/* Next 2 Times (≥ 17px): "in 10 min · 15:33" */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 landscape:pt-0.5 border-t border-line">
-                  <span className="text-xs uppercase font-semibold text-muted tracking-wider">
+                {/* Next 2 Times (≥ 17px normal, ≥ 15px short/landscape): "in 10 min · 15:33" */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 short:pt-0.5 landscape:pt-0.5 border-t border-line">
+                  <span className="text-xs uppercase font-semibold text-muted tracking-wider short:hidden">
                     {t("trip.now.then")}
                   </span>
-                  <div className="flex items-center gap-3 text-[17px] font-semibold tabular led text-muted landscape:leading-tight">
+                  <div className="flex items-center gap-3 text-[17px] font-semibold tabular led text-muted short:text-[15px] short:leading-tight landscape:text-[15px] landscape:leading-tight">
                     {thenArrivals.slice(0, 2).map((arr: BoardArrival, i: number) => {
                       const arrMs = Math.max(0, arr.at - now);
                       const arrMin = Math.floor(arrMs / 60_000);
@@ -901,47 +929,40 @@ export function TripScreen({
                   </div>
                 </div>
 
-                {/* Door tip (≥ 17px) & Catch hint */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 landscape:pt-0.5">
-                  {doorTip ? (
-                    <p className="flex items-center gap-1.5 text-[17px] font-medium leading-snug text-led landscape:leading-tight">
-                      <DoorOpen size={18} className="shrink-0" />
-                      <span>
-                        {t("trip.now.doors")}: {doorTip}
-                      </span>
-                    </p>
-                  ) : <div />}
-
-                  {catchHint && (
-                    <span
-                      className={`text-[17px] font-semibold px-2.5 py-0.5 rounded-lg ${
-                        catchHint.tight
-                          ? "bg-bad/15 text-bad"
-                          : "bg-go/15 text-go"
-                      }`}
-                    >
-                      {catchHint.text}
-                    </span>
-                  )}
-                </div>
+                {/* Door tip (≥ 17px) & Catch hint (portrait only; in landscape moved to right column) */}
+                {(doorTip || catchHint) && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 short:pt-0.5 short:flex-nowrap landscape:hidden">
+                    {renderTipsRow(true)}
+                  </div>
+                )}
               </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* RIGHT COLUMN (landscape): Primary button (≥ 56px) + Secondary buttons + Transfer card when on board */}
+      {/* RIGHT COLUMN (landscape): Door tip + Catch hint (above buttons) + Primary button (≥ 56px) + Secondary buttons + Transfer card when on board */}
       <div
         data-trip-right
         className="contents landscape:flex landscape:flex-col landscape:justify-center landscape:min-h-0 landscape:gap-2"
       >
-        {/* 3. BOTTOM THIRD: Primary Button (≥ 72px portrait, ≥ 56px landscape) + Secondary Row (≥ 48px) */}
-        <div className="flex-none space-y-2 landscape:space-y-1.5">
-          {/* ONE FULL-WIDTH PRIMARY BUTTON ≥ 72px (≥ 56px in landscape) */}
+        {/* Landscape-only door tip & catch hint above buttons (≥ 17px) */}
+        {progress.state !== "finished" && !(progress.state === "on_board" && transferInfo) && (doorTip || (progress.state !== "on_board" && catchHint)) && (
+          <div
+            data-trip-tips-landscape
+            className="hidden landscape:flex flex-wrap items-center justify-between gap-2 px-1"
+          >
+            {renderTipsRow(progress.state !== "on_board")}
+          </div>
+        )}
+
+        {/* 3. BOTTOM THIRD: Primary Button (≥ 72px portrait, ≥ 60px short portrait, ≥ 56px landscape) + Secondary Row (≥ 48px, ≥ 44px short/landscape) */}
+        <div className="flex-none space-y-2 short:space-y-1.5 landscape:space-y-1.5">
+          {/* ONE FULL-WIDTH PRIMARY BUTTON ≥ 72px (60px short portrait, ≥ 56px in landscape) */}
           <button
             type="button"
             onClick={() => void logTap(primaryAction.kind)}
-            className="btn btn-primary w-full h-[72px] min-h-[72px] landscape:h-14 landscape:min-h-[56px] text-xl landscape:text-lg font-bold rounded-2xl shadow-lg ring-4 ring-led/30 flex items-center justify-center gap-3 cursor-pointer"
+            className="btn btn-primary w-full h-[72px] min-h-[72px] short:h-[60px] short:min-h-[60px] landscape:h-14 landscape:min-h-[56px] text-xl short:text-lg landscape:text-lg font-bold rounded-2xl shadow-lg ring-4 ring-led/30 flex items-center justify-center gap-3 cursor-pointer"
           >
             <Check size={26} strokeWidth={3} className="shrink-0" />
             <span>{t(primaryAction.labelKey)}</span>
@@ -952,13 +973,13 @@ export function TripScreen({
             )}
           </button>
 
-          {/* SECONDARY ROW ≥ 48px */}
+          {/* SECONDARY ROW ≥ 48px (≥ 44px short/landscape) */}
           <div className="grid grid-cols-2 gap-2">
             {/* Button 1: "Screen says…" */}
             <button
               type="button"
               onClick={() => setScreenSaysOpen(true)}
-              className="btn btn-secondary h-12 min-h-[48px] text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5"
+              className="btn btn-secondary h-12 min-h-[48px] short:h-11 short:min-h-[44px] landscape:h-11 landscape:min-h-[44px] text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5"
             >
               <Sparkles size={16} />
               <span>{t("trip.action.screenSays")}</span>
@@ -969,7 +990,7 @@ export function TripScreen({
               <button
                 type="button"
                 onClick={() => void logTap(primaryAction.secondaryKind!)}
-                className="btn btn-secondary h-12 min-h-[48px] text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5"
+                className="btn btn-secondary h-12 min-h-[48px] short:h-11 short:min-h-[44px] landscape:h-11 landscape:min-h-[44px] text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5"
               >
                 <span>{t(primaryAction.secondaryLabelKey!)}</span>
               </button>
@@ -977,7 +998,7 @@ export function TripScreen({
               <button
                 type="button"
                 onClick={() => setWrongTimeOpen(true)}
-                className="btn btn-secondary h-12 min-h-[48px] text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5"
+                className="btn btn-secondary h-12 min-h-[48px] short:h-11 short:min-h-[44px] landscape:h-11 landscape:min-h-[44px] text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5"
               >
                 <RotateCcw size={16} />
                 <span>{t("trip.action.wrongTime")}</span>
@@ -990,7 +1011,7 @@ export function TripScreen({
         {progress.state === "on_board" && transferInfo && (
           <div
             data-trip-transfer-landscape
-            className="hidden landscape:block panel p-2.5 rounded-2xl border border-line space-y-1.5"
+            className="hidden landscape:block panel p-2.5 landscape:p-2 rounded-2xl border border-line space-y-1.5 landscape:space-y-1"
           >
             {transferBoardContent}
           </div>

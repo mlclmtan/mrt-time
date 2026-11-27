@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @custom-variant landscape (@media (orientation: landscape) and (max-height: 500px));
+@custom-variant short (@media (orientation: portrait) and (max-height: 700px));
 
 /* Dark MRT platform-board look: near-black panels, amber LED digits. */
 :root {
