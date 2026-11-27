@@ -172,4 +172,50 @@ describe("TripScreen (/trip)", () => {
     expect(html).toContain("Trip complete");
     expect(html).toContain("Done");
   });
+
+  it("renders landscape two-column layout classes while keeping portrait 72 px primary button", () => {
+    const html = renderTrip(at("08:30"), []);
+    // Outer grid switches to 2 columns in landscape
+    expect(html).toMatch(/class="[^"]*\blandscape:grid\b[^"]*\blandscape:grid-cols-2\b[^"]*"[^>]*data-trip-screen/);
+
+    // Left and right column containers keep portrait `contents` and landscape flex column classes
+    const leftCol = /<div[^>]*data-trip-left[^>]*>/.exec(html)?.[0] ?? "";
+    expect(leftCol).toContain("contents");
+    expect(leftCol).toContain("landscape:flex");
+    expect(leftCol).toContain("landscape:flex-col");
+
+    const rightCol = /<div[^>]*data-trip-right[^>]*>/.exec(html)?.[0] ?? "";
+    expect(rightCol).toContain("contents");
+    expect(rightCol).toContain("landscape:flex");
+    expect(rightCol).toContain("landscape:flex-col");
+
+    // Compact single-line rail nodes in landscape
+    expect(html).toContain("landscape:flex-row");
+
+    // Primary button keeps portrait 72 px classes and adds >= 56 px landscape classes
+    expect(html).toContain("h-[72px] min-h-[72px]");
+    expect(html).toContain("landscape:h-14 landscape:min-h-[56px]");
+  });
+
+  it("places transfer card in right column in landscape when on board", () => {
+    const boardedTaps = [
+      {
+        id: 1,
+        kind: "board",
+        at: at("08:30"),
+        station: "EW17",
+        line: "EWL",
+        direction: "TO_EAST",
+        journeyKey: "home_to_office",
+      },
+    ];
+    const html = renderTrip(at("08:31"), boardedTaps);
+    const rightColStart = html.indexOf("data-trip-right");
+    expect(rightColStart).toBeGreaterThan(-1);
+    const rightHtml = html.slice(rightColStart);
+    expect(rightHtml).toContain("data-trip-transfer-landscape");
+    expect(rightHtml).toContain("hidden landscape:block");
+    expect(rightHtml).toContain("TE17");
+    expect(html).toContain("landscape:hidden");
+  });
 });

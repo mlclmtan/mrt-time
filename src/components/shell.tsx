@@ -22,7 +22,7 @@ export function SiteHeaderView({
     <header className="safe-top shrink-0 border-b border-line bg-bg px-4">
       <UpdateBanner />
       {/* 44px targets with 4px padding: the bar is no taller than before (was 36px + 12px padding). */}
-      <div className="flex items-center justify-between gap-3 py-1">
+      <div className="flex items-center justify-between gap-3 py-1 landscape:py-0">
         <Link href={href("/")} className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 font-bold tracking-tight">
           <BrandMark />
           <span>{t("app.name")}</span>

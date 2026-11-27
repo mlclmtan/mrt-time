@@ -52,7 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <I18nProvider locale={locale}>
           <AnalyticsProvider locale={locale} userType={userType} experiments={experiments} initialConsent={initialConsent}>
             <PwaRegistration />
-            <div className="relative mx-auto flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden">
+            <div className="safe-x relative mx-auto flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden">
               <SiteHeader signedIn={!!session} />
               <AppMain>
                 <div className="flex-1">{children}</div>

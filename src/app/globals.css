@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant landscape (@media (orientation: landscape) and (max-height: 500px));
+
 /* Dark MRT platform-board look: near-black panels, amber LED digits. */
 :root {
   --bg: #07090b;
@@ -90,6 +92,10 @@ button:disabled {
 }
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);
+}
+.safe-x {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 /*
  * Owner Home's next-step button: sits near bottom within the scrolling shell.
