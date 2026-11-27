@@ -14,7 +14,7 @@ export function StationGrid({ locale, t }: { locale: Locale; t: T }) {
       <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {STATIONS.filter((s) => s.seo).map((s) => (
           <li key={s.slug}>
-            <Link href={localePath(locale, `/station/${s.slug}`)} className="panel flex items-center gap-2 px-4 py-3 hover:border-led">
+            <Link href={localePath(locale, `/station/${s.slug}`)} className="panel flex min-h-[44px] items-center gap-2 px-4 py-3 hover:border-led">
               <span className="flex gap-1">
                 {s.codes.map((c) => (
                   <span key={c} className="chip text-white" style={{ background: LINES[PLATFORMS[c].line].color }}>
@@ -27,7 +27,7 @@ export function StationGrid({ locale, t }: { locale: Locale; t: T }) {
           </li>
         ))}
       </ul>
-      <Link href={localePath(locale, "/stations")} className="inline-block text-sm font-semibold text-accent underline">
+      <Link href={localePath(locale, "/stations")} className="inline-flex min-h-[44px] min-w-[44px] items-center text-sm font-semibold text-accent underline">
         {t("stations.all", { n: STATIONS.length })}
       </Link>
     </section>

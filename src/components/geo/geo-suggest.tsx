@@ -89,7 +89,7 @@ export function GeoSuggest({ surface, current, onPick }: { surface: Surface; cur
         <span>{t("geo.youreAt", { station: suggest.name[locale] })}</span>
         <button
           type="button"
-          className="rounded-full border border-led px-3 py-1 font-semibold text-led"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-led px-3 py-1 font-semibold text-led"
           onClick={() => {
             track("geo_suggest_accepted", { station: suggest.slug, surface });
             onPick(suggest.slug);
@@ -98,7 +98,7 @@ export function GeoSuggest({ surface, current, onPick }: { surface: Surface; cur
         >
           {t("geo.yes")}
         </button>
-        <button type="button" aria-label={t("geo.dismiss")} className="text-muted" onClick={() => setHidden(true)}>
+        <button type="button" aria-label={t("geo.dismiss")} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-muted hover:text-ink" onClick={() => setHidden(true)}>
           <X size={14} aria-hidden />
         </button>
       </div>
@@ -111,16 +111,16 @@ export function GeoSuggest({ surface, current, onPick }: { surface: Surface; cur
     <div className="rounded-lg border border-line p-3 text-sm">
       <p>{t("geo.explain")}</p>
       <div className="mt-2 flex gap-2">
-        <button type="button" className="btn btn-primary px-3 py-1.5 text-sm" onClick={() => { setExplain(false); geo.allow(); }}>
+        <button type="button" className="btn btn-primary min-h-[44px] min-w-[44px] px-3 py-2 text-sm" onClick={() => { setExplain(false); geo.allow(); }}>
           {t("geo.allow")}
         </button>
-        <button type="button" className="btn btn-secondary px-3 py-1.5 text-sm" onClick={() => { setExplain(false); geo.decline(); }}>
+        <button type="button" className="btn btn-secondary min-h-[44px] min-w-[44px] px-3 py-2 text-sm" onClick={() => { setExplain(false); geo.decline(); }}>
           {t("geo.notNow")}
         </button>
       </div>
     </div>
   ) : (
-    <button type="button" className="inline-flex items-center gap-1 text-sm text-accent underline" onClick={() => setExplain(true)}>
+    <button type="button" className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1 text-sm text-accent underline" onClick={() => setExplain(true)}>
       <MapPin size={14} aria-hidden /> {t("geo.find")}
     </button>
   );

@@ -203,7 +203,7 @@ function AlertBanner({ alerts, lines }: { alerts: LineAlerts; lines: string[] })
       {alerts.messages[0] && <p className="mt-1">{alerts.messages[0].content}</p>}
       <a
         href={BUS_APP_URL}
-        className="mt-2 inline-block font-semibold text-accent underline"
+        className="mt-1 inline-flex min-h-[44px] items-center font-semibold text-accent underline"
         onClick={() => track("outbound_click", { domain: "bus.91208274.xyz", link_type: "bus" })}
       >
         {t("alert.bus")}
@@ -373,7 +373,7 @@ function DirectionRow({
               <button
                 type="button"
                 onClick={() => setScreenOpen(false)}
-                className="min-h-[44px] px-3 text-xs text-muted hover:text-foreground active:scale-95 flex items-center"
+                className="min-h-[44px] min-w-[44px] px-3 text-xs text-muted hover:text-foreground active:scale-95 flex items-center justify-center"
               >
                 {t("common.cancel")}
               </button>

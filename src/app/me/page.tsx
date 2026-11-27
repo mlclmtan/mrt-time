@@ -29,7 +29,7 @@ export default async function MePage() {
       <section className="panel space-y-3 p-4">
         <div className="flex flex-wrap items-baseline gap-3">
           <h2 className="font-semibold">{t("timeline.title", { n: today.length })}</h2>
-          <Link href={localePath(locale, "/me/stats")} className="ml-auto text-sm text-accent underline">
+          <Link href={localePath(locale, "/me/stats")} className="ml-auto inline-flex min-h-[44px] items-center text-sm text-accent underline">
             {t("stats.link")}
           </Link>
         </div>
@@ -66,7 +66,7 @@ export default async function MePage() {
                   step={0.5}
                   defaultValue={leg.kind === "ride" ? legRideMin(leg) : leg.min}
                   className="field w-24"
-                  aria-label={`${j.name} leg ${i + 1} ${t("unit.min")}`}
+                  aria-label={t("me.legMinutes", { journey: j.name, n: i + 1, unit: t("unit.min") })}
                 />
                 <span className="text-muted">{t("unit.min")}</span>
                 {leg.tip && <span className="text-xs text-led">{leg.tip}</span>}

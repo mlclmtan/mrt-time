@@ -588,7 +588,7 @@ export function TripScreen({
                   type="button"
                   onClick={() => setWrongTimeOpen(true)}
                   className="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 cursor-pointer focus:outline-none"
-                  aria-label={`${node.name} (${status})`}
+                  aria-label={`${node.name} (${t(`trip.rail.${status}`)})`}
                 >
                   <div className="flex items-center gap-1">
                     <div
@@ -1076,7 +1076,7 @@ export function TripScreen({
                   <button
                     type="button"
                     onClick={() => void handleUndo(latestLoggedEvent.clientId)}
-                    className="min-h-[44px] px-4 font-bold text-sm text-bad bg-bad/10 rounded-lg hover:bg-bad/20 active:scale-95 flex items-center justify-center"
+                    className="min-h-[44px] min-w-[44px] px-4 font-bold text-sm text-bad bg-bad/10 rounded-lg hover:bg-bad/20 active:scale-95 flex items-center justify-center"
                   >
                     {t("trip.action.undo")}
                   </button>

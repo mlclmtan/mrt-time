@@ -63,7 +63,7 @@ export function AddReading({ defaultStation, defaultDirection }: { defaultStatio
           <div className="mt-2 flex items-center gap-3">
             <span className="text-2xl font-bold">{station.name[locale]}</span>
             <span className="text-sm text-muted">{locale === "en" ? station.name["zh-Hant"] : station.name.en}</span>
-            <button type="button" className="ml-auto text-sm text-accent underline" onClick={() => setPicking(true)}>
+            <button type="button" className="ml-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-sm text-accent underline" onClick={() => setPicking(true)}>
               {t("add.changeStation")}
             </button>
           </div>
@@ -148,7 +148,7 @@ export function AddReading({ defaultStation, defaultDirection }: { defaultStatio
             }}
           />
           {savedTo && (
-            <Link href={href(`/station/${savedTo}`)} className="mt-3 inline-block text-sm font-semibold text-accent underline">
+            <Link href={href(`/station/${savedTo}`)} className="mt-2 inline-flex min-h-[44px] items-center text-sm font-semibold text-accent underline">
               {t("add.seeTimes")}
             </Link>
           )}

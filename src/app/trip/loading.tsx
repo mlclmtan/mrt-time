@@ -1,6 +1,9 @@
-export default function TripLoading() {
+import { getT } from "@/lib/i18n/server";
+
+export default async function TripLoading() {
+  const { t } = await getT();
   return (
-    <div className="space-y-4 pt-3" aria-busy="true" aria-label="Loading trip">
+    <div className="space-y-4 pt-3" aria-busy="true" aria-label={t("loading.trip")}>
       {/* 1. Progress rail */}
       <div className="panel p-3.5 space-y-2">
         <div className="flex items-center justify-between">

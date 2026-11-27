@@ -124,7 +124,7 @@ export function TripTimeline({ events, onChanged }: { events: TimelineItem[]; on
                       <button
                         type="button"
                         aria-label={t("timeline.editTime")}
-                        className="text-muted"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-muted hover:text-ink"
                         onClick={() => {
                           setEditing(editing === e.id ? null : e.id);
                           setEditTime({ kind: "pick", clock: clock(e.at) });
@@ -133,11 +133,11 @@ export function TripTimeline({ events, onChanged }: { events: TimelineItem[]; on
                         <Pencil size={14} aria-hidden />
                       </button>
                       {confirmDelete === e.id ? (
-                        <button type="button" className="text-xs font-semibold text-bad" disabled={busy} onClick={() => void remove(e)}>
+                        <button type="button" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-xs font-semibold text-bad" disabled={busy} onClick={() => void remove(e)}>
                           {t("timeline.confirmDelete")}
                         </button>
                       ) : (
-                        <button type="button" aria-label={t("timeline.delete")} className="text-muted" onClick={() => setConfirmDelete(e.id)}>
+                        <button type="button" aria-label={t("timeline.delete")} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-muted hover:text-ink" onClick={() => setConfirmDelete(e.id)}>
                           <Trash2 size={14} aria-hidden />
                         </button>
                       )}
@@ -147,10 +147,10 @@ export function TripTimeline({ events, onChanged }: { events: TimelineItem[]; on
                     <div className="mt-2 ml-14 space-y-2">
                       <TimeChips value={editTime} onChange={setEditTime} now={now} />
                       <div className="flex gap-2">
-                        <button type="button" className="btn btn-primary px-3 py-1 text-sm" disabled={busy} onClick={() => void saveTime(e)}>
+                        <button type="button" className="btn btn-primary min-h-[44px] min-w-[44px] px-3 py-2 text-sm" disabled={busy} onClick={() => void saveTime(e)}>
                           {t("common.save")}
                         </button>
-                        <button type="button" className="btn btn-secondary px-3 py-1 text-sm" onClick={() => setEditing(null)}>
+                        <button type="button" className="btn btn-secondary min-h-[44px] min-w-[44px] px-3 py-2 text-sm" onClick={() => setEditing(null)}>
                           {t("timeline.cancel")}
                         </button>
                       </div>
@@ -178,16 +178,16 @@ export function TripTimeline({ events, onChanged }: { events: TimelineItem[]; on
           {NEEDS_PLATFORM.has(addKind) && <PlatformPicker value={addPlatform} onChange={setAddPlatform} surface="home" />}
           <TimeChips value={addTime} onChange={setAddTime} now={now} />
           <div className="flex gap-2">
-            <button type="button" className="btn btn-primary px-3 py-1.5 text-sm" disabled={busy} onClick={() => void add()}>
+            <button type="button" className="btn btn-primary min-h-[44px] min-w-[44px] px-3 py-2 text-sm" disabled={busy} onClick={() => void add()}>
               {t("timeline.addSave")}
             </button>
-            <button type="button" className="btn btn-secondary px-3 py-1.5 text-sm" onClick={() => setAdding(false)}>
+            <button type="button" className="btn btn-secondary min-h-[44px] min-w-[44px] px-3 py-2 text-sm" onClick={() => setAdding(false)}>
               {t("timeline.cancel")}
             </button>
           </div>
         </div>
       ) : (
-        <button type="button" className="inline-flex items-center gap-1 text-sm text-accent underline" onClick={() => setAdding(true)}>
+        <button type="button" className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1 text-sm text-accent underline" onClick={() => setAdding(true)}>
           <Plus size={14} aria-hidden /> {t("timeline.addMissed")}
         </button>
       )}

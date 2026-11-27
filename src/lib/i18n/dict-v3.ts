@@ -120,6 +120,20 @@ export const v3En = {
   "disrupt.unavailable": "LTA service alerts aren't available right now. Try again later.",
   "disrupt.signIn": "Please sign in again.",
   "disrupt.failed": "Couldn't check. Try again.",
+
+  // Navigation, loading skeletons & accessible labels (t9)
+  "nav.label": "Navigation",
+  "loading.settings": "Loading settings",
+  "loading.plan": "Loading plan",
+  "loading.trip": "Loading trip",
+  "loading.stations": "Loading stations",
+  "loading.station": "Loading station",
+  "loading.me": "Loading profile",
+  "loading.add": "Loading add reading",
+  "trip.rail.done": "done",
+  "trip.rail.current": "current",
+  "trip.rail.next": "upcoming",
+  "me.legMinutes": "{journey} leg {n} ({unit})",
 } as const;
 
 export const v3Zh: Record<keyof typeof v3En, string> = {
@@ -240,4 +254,18 @@ export const v3Zh: Record<keyof typeof v3En, string> = {
   "disrupt.unavailable": "暫時無法取得陸路交通管理局的服務通告，請稍後再試。",
   "disrupt.signIn": "請重新登入。",
   "disrupt.failed": "無法查詢，請再試一次。",
+
+  // Navigation, loading skeletons & accessible labels (t9)
+  "nav.label": "導覽",
+  "loading.settings": "正在載入設定",
+  "loading.plan": "正在載入行程規劃",
+  "loading.trip": "正在載入行程",
+  "loading.stations": "正在載入車站",
+  "loading.station": "正在載入車站資料",
+  "loading.me": "正在載入我的通勤",
+  "loading.add": "正在載入記錄頁面",
+  "trip.rail.done": "已完成",
+  "trip.rail.current": "目前",
+  "trip.rail.next": "即將經過",
+  "me.legMinutes": "{journey} 第 {n} 段（{unit}）",
 };

@@ -184,22 +184,24 @@ export function Planner({
                 type="button"
                 aria-pressed={mode === m}
                 onClick={() => edit(setMode)(m)}
-                className={`flex-1 rounded-lg border px-2 py-2 text-sm ${mode === m ? "border-led bg-led text-black" : "border-line"}`}
+                className={`flex-1 min-h-[44px] min-w-[44px] rounded-lg border px-2 py-2 text-sm ${mode === m ? "border-led bg-led text-black" : "border-line"}`}
               >
                 {t(`plan.mode.${m}`)}
               </button>
             ))}
           </div>
         </fieldset>
-        <label className="text-sm text-muted">
-          {t("plan.time")} <span className="text-xs">(SGT)</span>
+        <div className="text-sm text-muted">
+          <label htmlFor="plan-time">
+            {t("plan.time")} <span className="text-xs">(SGT)</span>
+          </label>
           <span className="mt-1 flex gap-2">
-            <input type="time" className="field" value={time} onChange={(e) => edit(setTime)(e.target.value)} />
-            <button type="button" className="btn btn-secondary shrink-0 px-3 py-2 text-sm" onClick={setNowTime}>
+            <input id="plan-time" type="time" className="field" aria-label={t("plan.time")} value={time} onChange={(e) => edit(setTime)(e.target.value)} />
+            <button type="button" className="btn btn-secondary min-h-[44px] min-w-[44px] shrink-0 px-3 py-2 text-sm" onClick={setNowTime}>
               {t("plan.setNow")}
             </button>
           </span>
-        </label>
+        </div>
         <div className="flex items-end">
           <button className="btn btn-primary w-full" disabled={busy}>
             {busy ? t("plan.updating") : t("plan.go")}
@@ -214,7 +216,7 @@ export function Planner({
             <p className="flex items-center gap-2 rounded-lg bg-accent/10 px-3 py-2 text-sm text-accent">
               <CloudRain size={16} aria-hidden /> {t("plan.rain", { area: result.rain.area, forecast: result.rain.forecast })}
               {result.shelteredAlternative && (
-                <button type="button" className="ml-auto underline" onClick={() => edit(setJourney)(result.shelteredAlternative!.key)}>
+                <button type="button" className="ml-auto inline-flex min-h-[44px] min-w-[44px] items-center px-2 underline" onClick={() => edit(setJourney)(result.shelteredAlternative!.key)}>
                   {result.shelteredAlternative.name}
                 </button>
               )}
@@ -223,7 +225,7 @@ export function Planner({
           {result.alertLines.length > 0 && (
             <p className="rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad">
               {t("alert.title")} · {result.alertLines.join(", ")} —{" "}
-              <a className="underline" href={BUS_APP_URL}>
+              <a className="inline-flex min-h-[44px] items-center underline" href={BUS_APP_URL}>
                 {t("alert.bus")}
               </a>
             </p>

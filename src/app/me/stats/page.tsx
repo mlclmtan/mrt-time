@@ -94,7 +94,7 @@ export default async function StatsPage() {
   return (
     <div className="space-y-6 pt-6" data-clarity-mask="True">
       <StatsTracker trips={tripCount} />
-      <Link href={localePath(locale, "/me")} className="text-sm text-accent underline">
+      <Link href={localePath(locale, "/me")} className="inline-flex min-h-[44px] items-center text-sm text-accent underline">
         ← {t("stats.back")}
       </Link>
       <div className="space-y-1">
@@ -138,7 +138,7 @@ export default async function StatsPage() {
               unit={unit}
             />
             <details className="text-sm">
-              <summary className="cursor-pointer text-muted">{t("stats.best.all")}</summary>
+              <summary className="flex min-h-[44px] cursor-pointer items-center text-muted">{t("stats.best.all")}</summary>
               <table className="tabular mt-2 w-full">
                 <thead>
                   <tr className="text-left text-xs text-muted">

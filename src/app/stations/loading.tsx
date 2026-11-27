@@ -1,6 +1,10 @@
+"use client";
+import { useI18n } from "@/components/i18n";
+
 export default function StationsLoading() {
+  const { t } = useI18n();
   return (
-    <div className="space-y-4 pt-3" aria-busy="true" aria-label="Loading stations">
+    <div className="space-y-4 pt-3" aria-busy="true" aria-label={t("loading.stations")}>
       {/* Search field: 52px tall */}
       <div className="h-[52px] min-h-[52px] w-full rounded-xl bg-line shimmer" />
 

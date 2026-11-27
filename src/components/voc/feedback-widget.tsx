@@ -59,8 +59,8 @@ export function FeedbackWidget({ startOpen = false }: { startOpen?: boolean } = 
               <h2 id="fb-title" className="font-semibold">
                 {t("feedback.title")}
               </h2>
-              <button type="button" className="ml-auto p-1 text-muted" onClick={() => setOpen(false)} aria-label={t("common.cancel")}>
-                <X size={18} />
+              <button type="button" className="ml-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-muted hover:text-ink" onClick={() => setOpen(false)} aria-label={t("common.cancel")}>
+                <X size={18} aria-hidden />
               </button>
             </div>
             {state === "done" ? (
@@ -76,7 +76,7 @@ export function FeedbackWidget({ startOpen = false }: { startOpen?: boolean } = 
                         type="button"
                         aria-pressed={rating === n}
                         onClick={() => setRating(n)}
-                        className={`h-10 w-10 rounded-full border ${rating >= n ? "border-led bg-led text-black" : "border-line"}`}
+                        className={`flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border ${rating >= n ? "border-led bg-led text-black" : "border-line"}`}
                       >
                         {n}
                       </button>

@@ -11,7 +11,11 @@ export const OPEN_FEEDBACK_EVENT = "mrt:feedback";
 export function FeedbackLink({ className }: { className?: string }) {
   const { t } = useI18n();
   return (
-    <button type="button" className={className ?? "underline"} onClick={() => window.dispatchEvent(new Event(OPEN_FEEDBACK_EVENT))}>
+    <button
+      type="button"
+      className={className ?? "inline-flex min-h-[44px] min-w-[44px] items-center underline"}
+      onClick={() => window.dispatchEvent(new Event(OPEN_FEEDBACK_EVENT))}
+    >
       {t("feedback.cta")}
     </button>
   );

@@ -27,7 +27,7 @@ export default async function SettingsPage() {
       </section>
       <section className="panel flex items-center justify-between p-4">
         <h2 className="font-semibold">{t("feedback.title")}</h2>
-        <FeedbackLink className="btn btn-secondary px-3 py-1.5 text-sm" />
+        <FeedbackLink className="btn btn-secondary min-h-[44px] min-w-[44px] px-3 py-1.5 text-sm" />
       </section>
       <section id="install" className="panel scroll-mt-24 space-y-1 p-4">
         <h2 className="font-semibold">{t("settings.install")}</h2>

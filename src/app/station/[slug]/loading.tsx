@@ -1,6 +1,9 @@
-export default function StationLoading() {
+import { getT } from "@/lib/i18n/server";
+
+export default async function StationLoading() {
+  const { t } = await getT();
   return (
-    <div className="space-y-4 pt-3 sm:pt-4" aria-busy="true" aria-label="Loading station">
+    <div className="space-y-4 pt-3 sm:pt-4" aria-busy="true" aria-label={t("loading.station")}>
       {/* Header */}
       <header className="space-y-2">
         <div className="flex items-center gap-2">

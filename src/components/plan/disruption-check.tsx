@@ -64,7 +64,7 @@ export function DisruptionCheck({ journeys }: { journeys: DisruptionJourney[] })
             {state.view.message && <p className="break-words text-xs">{state.view.message}</p>}
             <p className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-muted">{t("disrupt.checked", { time: clock(state.view.checkedAt) })}</span>
-              <a className="underline" href={BUS_APP_URL}>
+              <a className="inline-flex min-h-[44px] items-center underline" href={BUS_APP_URL}>
                 {t("alert.bus")}
               </a>
             </p>

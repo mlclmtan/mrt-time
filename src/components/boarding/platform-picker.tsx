@@ -43,7 +43,7 @@ export function PlatformPicker({
         ) : (
           <span className="text-muted">{t("picker.none")}</span>
         )}
-        <button type="button" className="text-accent underline" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <button type="button" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-accent underline" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {t("entry.change")}
         </button>
       </div>
@@ -68,7 +68,7 @@ export function PlatformPicker({
                 <li key={s.slug}>
                   <button
                     type="button"
-                    className={`rounded-full border px-3 py-1 text-sm ${s.slug === slug ? "border-led text-led" : "border-line"}`}
+                    className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border px-3 py-1.5 text-sm ${s.slug === slug ? "border-led text-led" : "border-line"}`}
                     onClick={() => {
                       setSlug(s.slug);
                       setQuery("");

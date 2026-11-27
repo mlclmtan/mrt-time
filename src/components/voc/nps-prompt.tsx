@@ -59,9 +59,9 @@ export function NpsPrompt() {
             <p id="nps-q" className="text-sm font-semibold">
               {t("nps.question")}
             </p>
-            <div className="grid grid-cols-11 gap-1">
+            <div className="flex flex-wrap gap-1.5">
               {Array.from({ length: 11 }, (_, n) => (
-                <button key={n} type="button" onClick={() => setScore(n)} aria-pressed={score === n} className={`rounded-md border py-1 text-xs ${score === n ? "border-led bg-led text-black" : "border-line"}`}>
+                <button key={n} type="button" onClick={() => setScore(n)} aria-pressed={score === n} className={`inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-md border text-xs ${score === n ? "border-led bg-led text-black" : "border-line"}`}>
                   {n}
                 </button>
               ))}

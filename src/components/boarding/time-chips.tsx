@@ -24,7 +24,7 @@ export function TimeChips({
 }) {
   const { t } = useI18n();
   const picking = value.kind === "pick";
-  const chip = (on: boolean) => `rounded-full border px-3 py-1.5 text-sm tabular ${on ? "border-led bg-led font-semibold text-black" : "border-line text-muted"}`;
+  const chip = (on: boolean) => `inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border px-3 py-1.5 text-sm tabular ${on ? "border-led bg-led font-semibold text-black" : "border-line text-muted"}`;
   return (
     <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={label ?? t("time.when")}>
       {TIME_CHIPS.map((m) => {

@@ -384,11 +384,11 @@ export function OwnerHome({
       </section>
 
       <details className="panel p-4" open={mine.length > 0}>
-        <summary className="cursor-pointer font-semibold">{t("timeline.title", { n: logged.length })}</summary>
+        <summary className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center font-semibold">{t("timeline.title", { n: logged.length })}</summary>
         <div className="mt-3">
           <TripTimeline events={logged} onChanged={() => void reload()} />
         </div>
-        <Link href={href("/me/stats")} className="mt-3 inline-block text-sm text-accent underline">
+        <Link href={href("/me/stats")} className="mt-2 inline-flex min-h-[44px] min-w-[44px] items-center text-sm text-accent underline">
           {t("stats.link")}
         </Link>
       </details>
@@ -408,7 +408,7 @@ export function OwnerHome({
             onUndone={() => setRefresh((n) => n + 1)}
           />
         ) : null}
-        <Link href={href("/add")} className="mt-2 inline-block text-sm text-accent underline">
+        <Link href={href("/add")} className="mt-2 inline-flex min-h-[44px] min-w-[44px] items-center text-sm text-accent underline">
           {t("owner.otherStation")}
         </Link>
       </section>

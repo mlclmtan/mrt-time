@@ -90,7 +90,7 @@ export function TabBar({ role }: { role?: Role | string | null }) {
 
   return (
     <nav
-      aria-label="Navigation"
+      aria-label={t("nav.label")}
       data-active-index={activeIndex}
       className="site-tab-bar shrink-0 z-40 mx-auto w-full max-w-5xl border-t border-line bg-panel"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}

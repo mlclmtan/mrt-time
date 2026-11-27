@@ -98,7 +98,7 @@ export function NavTabs({
             href={tab.href}
             ref={on ? active : undefined}
             aria-current={on ? "page" : undefined}
-            className={`shrink-0 rounded-full border px-3 py-1 whitespace-nowrap transition-colors ${pill(on)}`}
+            className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border px-3 py-1 whitespace-nowrap transition-colors ${pill(on)}`}
           >
             {tab.label}
           </Link>
