@@ -155,23 +155,21 @@ export function AddReading({ defaultStation, defaultDirection }: { defaultStatio
         </section>
       )}
 
-      {/* Or: I boarded / Got off */}
+      {/* Sticky bottom dock: I boarded / Got off */}
       {picked && (
-        <section className="panel p-4">
-          <h2 className="text-sm font-semibold text-muted">{t("add.orBoarded")}</h2>
-          <BoardingButtons
-            key={`b-${picked.station}-${picked.direction}`}
-            surface="log"
-            station={picked.station}
-            line={picked.line}
-            direction={picked.direction}
-            destination={picked.board[locale]}
-            onSaved={() => {
-              if (slug) recordStationUse(slug, Date.now(), "boarding");
-              setSavedTo(slug);
-            }}
-          />
-        </section>
+        <BoardingButtons
+          key={`${picked.station}:${picked.direction}`}
+          variant="dock"
+          surface="log"
+          station={picked.station}
+          line={picked.line}
+          direction={picked.direction}
+          destination={picked.board[locale]}
+          onSaved={() => {
+            if (slug) recordStationUse(slug, Date.now(), "boarding");
+            setSavedTo(slug);
+          }}
+        />
       )}
     </div>
   );

@@ -10,14 +10,16 @@ import {
   postSighting,
   undoSighting,
   type SightingKindInput,
+  type SightingResult,
 } from "@/lib/sightings/client";
-import type { LineCode } from "@/lib/network";
+import { LINES, type LineCode } from "@/lib/network";
 import { clock, clockSeconds } from "@/lib/format";
 import { MINUTE, nowMs } from "@/lib/time";
 import { useAnalytics } from "../analytics/analytics-provider";
 import { addBreadcrumb } from "@/lib/analytics/health";
 import { trackTripTap } from "@/lib/journey/trip-helpers";
 import { useI18n } from "../i18n";
+import { QuickEntry } from "../board/quick-entry";
 import { useTapQueue } from "./tap-queue";
 
 type Saved = { what: SightingKindInput; at: number; id: number | null; clientId: string | null; pending: boolean; until: number };
@@ -25,6 +27,48 @@ type Status = { kind: "idle" | "busy" | "limit" | "error" | "undone" } | ({ kind
 
 /** Minutes the "Wrong time?" chips move a saved tap back. */
 const FIX_MINUTES = [1, 2, 5] as const;
+
+type BoardingTrack = ReturnType<typeof useAnalytics>["track"];
+
+/** Posts a boarding/alighting sighting and tracks `boarded_logged` / `alighted_logged`. */
+export async function sendBoardingSighting(
+  input: {
+    station: string;
+    line: LineCode;
+    direction: string;
+    kind: SightingKindInput;
+    at: number;
+    tapped: number;
+    timeSource: "now" | "chosen";
+    owner: boolean;
+    deviceId: string | null;
+  },
+  deps: {
+    track: BoardingTrack;
+    queue?: (url: string, body: unknown, headers?: Record<string, string>) => void;
+    fetch?: (url: string, init: RequestInit) => Promise<Response>;
+  },
+): Promise<SightingResult> {
+  const { station, line, direction, kind, at, tapped, timeSource, owner, deviceId } = input;
+  const result = await postSighting(buildSightingPost({ station, direction, kind, at, timeSource }), {
+    fetch: deps.fetch,
+    deviceId,
+    queue: deps.queue
+      ? (url, body) => deps.queue!(url, body, deviceId ? { "x-device-id": deviceId } : undefined)
+      : undefined,
+  });
+  const event = kind === "boarded" ? "boarded_logged" : "alighted_logged";
+  const base = {
+    station,
+    line,
+    direction,
+    minutes_back: minutesBack(at, tapped),
+    user_type: owner ? ("owner" as const) : ("visitor" as const),
+  };
+  if (result.kind === "limit") deps.track(event, { ...base, status: "rate_limited" });
+  else if (result.kind === "approved" || result.kind === "pending") deps.track(event, { ...base, status: result.kind });
+  return result;
+}
 
 /**
  * "I boarded" / "Got off" for one platform direction. One tap saves at once
@@ -41,11 +85,17 @@ export function BoardingButtons({
   onSaved,
   onUndone,
   onScreenSays,
+  onReadingSaved,
+  onReadingUndone,
   showScreenSays = false,
   surface = "station",
+  variant = "inline",
+  initialScreenOpen = false,
 }: {
   /** For `trip_tap`: a station board (default) or the Log tab. */
   surface?: "station" | "log";
+  /** "dock": sticky bottom thumb-zone bar; "inline": compact row (default). */
+  variant?: "inline" | "dock";
   station: string;
   line: LineCode;
   direction: string;
@@ -54,11 +104,15 @@ export function BoardingButtons({
   onSaved?: (s: { kind: SightingKindInput; at: number }) => void;
   onUndone?: () => void;
   onScreenSays?: () => void;
+  onReadingSaved?: () => void;
+  onReadingUndone?: () => void;
   showScreenSays?: boolean;
+  initialScreenOpen?: boolean;
 }) {
   const { t } = useI18n();
   const { track, deviceId, userType } = useAnalytics();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [screenOpen, setScreenOpen] = useState(initialScreenOpen);
   const owner = userType === "owner";
   const maxBack = owner ? MAX_BACKDATE_MIN : PUBLIC_MAX_BACKDATE_MIN;
   const queue = useTapQueue();
@@ -76,20 +130,13 @@ export function BoardingButtons({
 
   async function save(kind: SightingKindInput, at: number, tapped: number, timeSource: "now" | "chosen") {
     setStatus({ kind: "busy" });
-    const id = deviceId();
-    const result = await postSighting(buildSightingPost({ station, direction, kind, at, timeSource }), {
-      deviceId: id,
-      queue: (url, body) => queue.enqueue(url, body, id ? { "x-device-id": id } : undefined),
-    });
-    const event = kind === "boarded" ? "boarded_logged" : "alighted_logged";
-    const base = { station, line, direction, minutes_back: minutesBack(at, tapped), user_type: owner ? ("owner" as const) : ("visitor" as const) };
-    if (result.kind === "limit") {
-      track(event, { ...base, status: "rate_limited" });
-      return setStatus({ kind: "limit" });
-    }
+    const result = await sendBoardingSighting(
+      { station, line, direction, kind, at, tapped, timeSource, owner, deviceId: deviceId() },
+      { track, queue: queue.enqueue },
+    );
+    if (result.kind === "limit") return setStatus({ kind: "limit" });
     if (result.kind === "error") return setStatus({ kind: "error" });
     if (result.kind === "queued") return setStatus({ kind: "queued", at });
-    track(event, { ...base, status: result.kind });
     setStatus({ kind: "saved", what: kind, at, id: result.id, clientId: result.clientId, pending: result.kind === "pending", until: tapped + UNDO_MS });
     onSaved?.({ kind, at });
   }
@@ -122,45 +169,21 @@ export function BoardingButtons({
     await save(what, Math.max(tapped - maxBack * MINUTE, at - minutes * MINUTE), tapped, "chosen");
   }
 
+  const isDock = variant === "dock";
   const hasThreeButtons = showScreenSays || Boolean(onScreenSays);
+  const lineColor = LINES[line]?.color;
+  const handleScreenClick = onScreenSays ?? (() => setScreenOpen((open) => !open));
+  const secondaryClass = isDock
+    ? "btn btn-secondary flex-1 min-h-[56px] px-2 py-2 text-[13px] sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-1 whitespace-nowrap"
+    : "btn btn-secondary min-h-[44px] h-11 py-1 px-2 text-xs sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5";
+  const primaryClass = isDock
+    ? "btn btn-primary flex-[2] min-h-[56px] px-3 py-2 text-[17px] font-bold rounded-xl flex items-center justify-center gap-1.5 whitespace-nowrap"
+    : "btn btn-primary min-h-[44px] h-11 py-1 px-2 text-xs sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5";
 
-  return (
-    <div className="mt-2" data-boarding={`${station}:${direction}`}>
-      <span className="sr-only">{destination}</span>
-      <div className={`grid gap-2 ${hasThreeButtons ? "grid-cols-3" : "grid-cols-2"}`}>
-        <button
-          type="button"
-          className="btn btn-primary min-h-[44px] h-11 py-1 px-2 text-xs sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5"
-          disabled={status.kind === "busy"}
-          onClick={() => void log("boarded")}
-        >
-          <LogIn size={15} aria-hidden className="shrink-0" />
-          <span>{t("boarding.boarded")}</span>
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary min-h-[44px] h-11 py-1 px-2 text-xs sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5"
-          disabled={status.kind === "busy"}
-          onClick={() => void log("alighted")}
-        >
-          <LogOut size={15} aria-hidden className="shrink-0" />
-          <span>{t("boarding.gotOff")}</span>
-        </button>
-        {hasThreeButtons && (
-          <button
-            type="button"
-            onClick={onScreenSays}
-            aria-label={t("trip.action.screenSays")}
-            className="btn btn-secondary min-h-[44px] h-11 py-1 px-2 text-xs sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5"
-          >
-            <Sparkles size={15} aria-hidden className="shrink-0" />
-            <span className="hidden sm:inline truncate">{t("trip.action.screenSays")}</span>
-            <span className="sm:hidden whitespace-nowrap">{t("boarding.screenShort")}</span>
-          </button>
-        )}
-      </div>
+  const statusBanner = (
+    <>
       {status.kind === "saved" && (
-        <div role="status" className="mt-2 space-y-1.5 rounded-lg bg-go/10 px-3 py-2 text-xs">
+        <div role="status" className="space-y-1.5 rounded-lg bg-go/10 px-3 py-2 text-xs">
           <div className="flex items-center justify-between gap-3">
             <span className="flex-1 font-semibold text-go">
               {status.pending
@@ -197,10 +220,112 @@ export function BoardingButtons({
           </div>
         </div>
       )}
-      {status.kind === "queued" && <p className="mt-2 text-xs text-warn">{t("queue.saved", { time: clock(status.at) })}</p>}
-      {status.kind === "undone" && <p className="mt-2 text-xs text-muted">{t("entry.undone")}</p>}
-      {status.kind === "limit" && <p className="mt-2 text-xs text-warn">{t("reading.limit")}</p>}
-      {status.kind === "error" && <p className="mt-2 text-xs text-bad">{t("reading.error")}</p>}
+      {status.kind === "queued" && <p className="text-xs text-warn">{t("queue.saved", { time: clock(status.at) })}</p>}
+      {status.kind === "undone" && <p className="text-xs text-muted">{t("entry.undone")}</p>}
+      {status.kind === "limit" && <p className="text-xs text-warn">{t("reading.limit")}</p>}
+      {status.kind === "error" && <p className="text-xs text-bad">{t("reading.error")}</p>}
+    </>
+  );
+
+  const buttonsRow = (
+    <div className={isDock ? "flex items-stretch gap-2" : `grid gap-2 ${hasThreeButtons ? "grid-cols-3" : "grid-cols-2"}`}>
+      <button
+        type="button"
+        className={primaryClass}
+        disabled={status.kind === "busy"}
+        onClick={() => void log("boarded")}
+      >
+        <LogIn size={isDock ? 18 : 15} aria-hidden className="shrink-0" />
+        <span>{t("boarding.boarded")}</span>
+      </button>
+      <button
+        type="button"
+        className={secondaryClass}
+        disabled={status.kind === "busy"}
+        onClick={() => void log("alighted")}
+      >
+        <LogOut size={15} aria-hidden className="shrink-0" />
+        <span>{t("boarding.gotOff")}</span>
+      </button>
+      {hasThreeButtons && (
+        <button
+          type="button"
+          onClick={handleScreenClick}
+          aria-label={t("trip.action.screenSays")}
+          aria-expanded={isDock && !onScreenSays ? screenOpen : undefined}
+          className={secondaryClass}
+        >
+          <Sparkles size={15} aria-hidden className="shrink-0" />
+          {isDock ? (
+            <span>{t("boarding.screenShort")}</span>
+          ) : (
+            <>
+              <span className="hidden sm:inline truncate">{t("trip.action.screenSays")}</span>
+              <span className="sm:hidden whitespace-nowrap">{t("boarding.screenShort")}</span>
+            </>
+          )}
+        </button>
+      )}
+    </div>
+  );
+
+  if (isDock) {
+    return (
+      <div
+        role="region"
+        aria-label={t("boarding.dockLabel")}
+        data-boarding-dock
+        data-boarding={`${station}:${direction}`}
+        className="sticky bottom-0 z-30 -mx-4 space-y-2 border-t border-line bg-bg px-4 py-2.5 landscape:py-1.5"
+      >
+        {screenOpen && hasThreeButtons && !onScreenSays && (
+          <div
+            data-boarding-screen-panel
+            className="max-h-[60dvh] space-y-2 overflow-y-auto overscroll-contain rounded-xl border border-line bg-panel p-3"
+          >
+            <QuickEntry
+              station={station}
+              line={line}
+              direction={direction}
+              destination={destination}
+              startOpen={true}
+              onSaved={() => {
+                setScreenOpen(false);
+                onReadingSaved?.();
+              }}
+              onUndone={() => onReadingUndone?.()}
+            />
+            <button
+              type="button"
+              onClick={() => setScreenOpen(false)}
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center px-3 text-xs text-muted hover:text-ink active:scale-95"
+            >
+              {t("common.cancel")}
+            </button>
+          </div>
+        )}
+        {status.kind !== "idle" && status.kind !== "busy" && statusBanner}
+        <div className="flex min-w-0 items-center gap-2 text-[13px] leading-snug">
+          <span
+            className="chip shrink-0 px-2 py-0.5 text-[13px] font-semibold text-white"
+            style={lineColor ? { background: lineColor } : undefined}
+          >
+            {station}
+          </span>
+          <span className="min-w-0 truncate text-muted">
+            {t("board.towards")} <span className="font-semibold text-ink">{destination}</span>
+          </span>
+        </div>
+        {buttonsRow}
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-2" data-boarding={`${station}:${direction}`}>
+      <span className="sr-only">{destination}</span>
+      {buttonsRow}
+      {status.kind !== "idle" && status.kind !== "busy" && <div className="mt-2">{statusBanner}</div>}
     </div>
   );
 }

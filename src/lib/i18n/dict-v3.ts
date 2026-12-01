@@ -92,6 +92,8 @@ export const v3En = {
   "station.line.tapToExpand": "{line} · tap to expand",
   "station.line.tapToCollapse": "{line} · tap to collapse",
   "boarding.screenShort": "Screen",
+  "board.selected": "Selected",
+  "boarding.dockLabel": "Boarding actions",
 
   // Countdown & time units (t8)
   "time.now": "Now",
@@ -228,6 +230,8 @@ export const v3Zh: Record<keyof typeof v3En, string> = {
   "station.line.tapToExpand": "{line} · 點擊展開",
   "station.line.tapToCollapse": "{line} · 點擊收起",
   "boarding.screenShort": "螢幕",
+  "board.selected": "已選擇",
+  "boarding.dockLabel": "上落車操作",
 
   // Countdown & time units (t8)
   "time.now": "現在",

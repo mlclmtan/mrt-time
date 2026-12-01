@@ -1,31 +1,112 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, ChevronDown, ChevronUp, RefreshCw, Users } from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, ChevronUp, RefreshCw, Users } from "lucide-react";
 import type { Board, BoardDirection, BoardPlatform } from "@/lib/server/board";
 import type { CrowdLevel, LineAlerts } from "@/lib/server/lta";
 import type { Observation } from "@/lib/predict/types";
-import { directionView, lastSeenAt, withLocalReading } from "@/lib/predict/board-view";
+import { directionView, lastSeenAt, withLocalReading, type DirectionView } from "@/lib/predict/board-view";
 import { myReadingFor, myReadings } from "@/lib/readings/entry";
 import { BUS_APP_URL } from "@/lib/disruptions";
 import { clock } from "@/lib/format";
 import { nowMs } from "@/lib/time";
 import type { LineCode } from "@/lib/network/data";
-import { orderStationPlatforms, recordStationUse } from "@/lib/stations/usage";
+import { orderStationPlatforms, recordStationUse, type StationUsageKind } from "@/lib/stations/usage";
 import { useAnalytics } from "../analytics/analytics-provider";
 import { useI18n } from "../i18n";
 import { getSnapshot, saveSnapshot, ageLabel } from "@/lib/snapshot-cache";
 import { boardUrl, needsFirstBoardFetch } from "@/lib/board-fetch";
 import { DirectionTimes } from "./direction-times";
-import { QuickEntry } from "./quick-entry";
 import { SeenToday } from "./seen-today";
 import { BoardingButtons } from "../boarding/boarding-buttons";
 
 type Payload = { board: Board | null; alerts: LineAlerts | null; crowd: Record<string, CrowdLevel> | null };
+export type SelectedDirection = { code: string; key: string };
 const POLL_MS = 30_000;
 /** Away at least this long before coming back counts as a `refresh` (resume). */
 const RESUME_AFTER_MS = 60_000;
 
-export function LiveBoard({ slug, initial }: { slug: string; initial: Payload }) {
+export function isPlatformDefaultCollapsed(slug: string, platform: Pick<BoardPlatform, "line">): boolean {
+  return slug === "outram-park" && platform.line === "NEL";
+}
+
+/** Shared view computation used by both DirectionRow and the docked action bar. */
+export function computeDirectionView(
+  platform: Pick<BoardPlatform, "code" | "line">,
+  direction: Pick<BoardDirection, "key" | "prediction" | "seenToday">,
+  now: number,
+  mine: Observation[] | Observation | null,
+) {
+  const own = Array.isArray(mine) ? myReadingFor(mine, platform.code, direction.key) : mine;
+  const prediction = withLocalReading(direction.prediction, own, {
+    line: platform.line,
+    direction: direction.key,
+    station: platform.code,
+    now,
+  });
+  const view = directionView(prediction, now, platform.line, lastSeenAt(direction.seenToday, now));
+  return { prediction, view };
+}
+
+/** Default direction: first direction of the first non-collapsed platform in orderStationPlatforms order. */
+export function defaultDirectionSelection(platforms: BoardPlatform[], slug: string): SelectedDirection | null {
+  const first = platforms.find((p) => !isPlatformDefaultCollapsed(slug, p) && p.directions.length > 0);
+  return first ? { code: first.code, key: first.directions[0].key } : null;
+}
+
+/** Resolve active selection (honouring expanded state and falling back to default). */
+export function resolveDirectionSelection(
+  platforms: BoardPlatform[],
+  slug: string,
+  userSelected: SelectedDirection | null,
+  expandedCodes: Record<string, boolean> = {},
+): { platform: BoardPlatform; direction: BoardDirection } | null {
+  const isExpanded = (p: BoardPlatform) => !isPlatformDefaultCollapsed(slug, p) || Boolean(expandedCodes[p.code]);
+  if (userSelected) {
+    for (const p of platforms) {
+      if (p.code !== userSelected.code || !isExpanded(p)) continue;
+      const d = p.directions.find((dir) => dir.key === userSelected.key);
+      if (d) return { platform: p, direction: d };
+    }
+  }
+  const fallback = defaultDirectionSelection(platforms, slug);
+  if (!fallback) return null;
+  const p = platforms.find((pl) => pl.code === fallback.code);
+  const d = p?.directions.find((dir) => dir.key === fallback.key);
+  return p && d ? { platform: p, direction: d } : null;
+}
+
+export function shouldShowBoardingDock(
+  selected: { platform: BoardPlatform; direction: BoardDirection } | null,
+  view: DirectionView | null,
+): boolean {
+  return Boolean(selected && view && view.state !== "closed");
+}
+
+export function handleDirectionRowKeyDown(
+  e: { key: string; target: unknown; currentTarget: unknown; preventDefault: () => void },
+  onSelect: () => void,
+) {
+  if (e.target !== e.currentTarget) return;
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    onSelect();
+  }
+}
+
+export function handleVoteClick(e: { stopPropagation: () => void }, onVote: () => void) {
+  e.stopPropagation();
+  onVote();
+}
+
+export function LiveBoard({
+  slug,
+  initial,
+  initialSelected = null,
+}: {
+  slug: string;
+  initial: Payload;
+  initialSelected?: SelectedDirection | null;
+}) {
   const { t, locale } = useI18n();
   const [data, setData] = useState<Payload>(() =>
     initial.board ? initial : (getSnapshot<Payload>(`board:${slug}`)?.data ?? initial),
@@ -37,6 +118,8 @@ export function LiveBoard({ slug, initial }: { slug: string; initial: Payload })
   const [revalidating, setRevalidating] = useState(false);
   const [now, setNow] = useState(() => initial.board?.now ?? 0);
   const [mine, setMine] = useState<Observation[]>([]);
+  const [userSelected, setUserSelected] = useState<SelectedDirection | null>(initialSelected);
+  const [expandedPlatforms, setExpandedPlatforms] = useState<Record<string, boolean>>({});
   const loadRef = useRef<(opts?: { fresh?: boolean }) => Promise<void>>(async () => {});
   const { track, userType } = useAnalytics();
   const owner = userType === "owner";
@@ -113,13 +196,18 @@ export function LiveBoard({ slug, initial }: { slug: string; initial: Payload })
   }, [slug, owner]);
 
   // Saved: show exact times at once (own reading), then re-fetch (fresh, past every cache) for everyone's view.
-  const onSaved = useCallback(() => {
-    recordStationUse(slug, Date.now(), "reading");
-    const at = nowMs();
-    setNow(at);
-    setMine(myReadings(at));
-    void loadRef.current({ fresh: true });
-  }, [slug]);
+  const refreshAfterSave = useCallback(
+    (kind: StationUsageKind) => {
+      recordStationUse(slug, Date.now(), kind);
+      const at = nowMs();
+      setNow(at);
+      setMine(myReadings(at));
+      void loadRef.current({ fresh: true });
+    },
+    [slug],
+  );
+  const onBoardingSaved = useCallback(() => refreshAfterSave("boarding"), [refreshAfterSave]);
+  const onReadingSaved = useCallback(() => refreshAfterSave("reading"), [refreshAfterSave]);
 
   const refresh = useCallback(async () => {
     track("refresh", { surface: "board", trigger: "manual" });
@@ -135,7 +223,17 @@ export function LiveBoard({ slug, initial }: { slug: string; initial: Payload })
     return orderStationPlatforms(board?.platforms ?? [], slug, now || board?.now);
   }, [board?.platforms, slug, now, board?.now]);
 
+  const selectedEntry = useMemo(
+    () => resolveDirectionSelection(orderedPlatforms, slug, userSelected, expandedPlatforms),
+    [orderedPlatforms, slug, userSelected, expandedPlatforms],
+  );
+
   if (!board) return <p className="text-muted">{t("board.loading")}</p>;
+  const effectiveNow = now || board.now;
+  const selectedView = selectedEntry
+    ? computeDirectionView(selectedEntry.platform, selectedEntry.direction, effectiveNow, mine).view
+    : null;
+  const showDock = shouldShowBoardingDock(selectedEntry, selectedView);
   const lines = orderedPlatforms.map((p) => p.line);
   const alerts = data.alerts?.segments.filter((s) => lines.includes(s.line as BoardPlatform["line"])) ?? [];
 
@@ -157,17 +255,27 @@ export function LiveBoard({ slug, initial }: { slug: string; initial: Payload })
         </p>
       )}
       {alerts.length > 0 && data.alerts && <AlertBanner alerts={data.alerts} lines={[...new Set(alerts.map((a) => a.line))]} />}
-      {orderedPlatforms.map((p) => (
-        <PlatformCard
-          key={p.code}
-          platform={p}
-          now={now || board.now}
-          crowd={data.crowd?.[p.code]}
-          mine={mine}
-          onSaved={onSaved}
-          defaultCollapsed={slug === "outram-park" && p.line === "NEL"}
-        />
-      ))}
+      {orderedPlatforms.map((p) => {
+        const defaultCollapsed = isPlatformDefaultCollapsed(slug, p);
+        const expanded = !defaultCollapsed || Boolean(expandedPlatforms[p.code]);
+        return (
+          <PlatformCard
+            key={p.code}
+            platform={p}
+            now={effectiveNow}
+            crowd={data.crowd?.[p.code]}
+            mine={mine}
+            defaultCollapsed={defaultCollapsed}
+            expanded={expanded}
+            onToggleExpand={(nextExpanded) => {
+              setExpandedPlatforms((prev) => ({ ...prev, [p.code]: nextExpanded }));
+              if (!nextExpanded && userSelected?.code === p.code) setUserSelected(null);
+            }}
+            selectedKey={selectedEntry?.platform.code === p.code ? selectedEntry.direction.key : null}
+            onSelectDirection={(key) => setUserSelected({ code: p.code, key })}
+          />
+        );
+      })}
       <div className="flex items-center gap-3 text-xs text-muted">
         <p>
           {t("board.updated", { time: clock(board.now) })}
@@ -182,6 +290,22 @@ export function LiveBoard({ slug, initial }: { slug: string; initial: Payload })
           <RefreshCw size={12} aria-hidden className={refreshing ? "animate-spin" : undefined} /> {t("board.refresh")}
         </button>
       </div>
+      {showDock && selectedEntry && (
+        <BoardingButtons
+          key={`${selectedEntry.platform.code}:${selectedEntry.direction.key}`}
+          variant="dock"
+          surface="station"
+          station={selectedEntry.platform.code}
+          line={selectedEntry.platform.line}
+          direction={selectedEntry.direction.key}
+          destination={(selectedEntry.direction.board ?? selectedEntry.direction.label)[locale]}
+          onSaved={onBoardingSaved}
+          onUndone={onBoardingSaved}
+          onReadingSaved={onReadingSaved}
+          onReadingUndone={onReadingSaved}
+          showScreenSays={true}
+        />
+      )}
     </section>
   );
 }
@@ -217,19 +341,24 @@ function PlatformCard({
   now,
   crowd,
   mine,
-  onSaved,
   defaultCollapsed = false,
+  expanded,
+  onToggleExpand,
+  selectedKey,
+  onSelectDirection,
 }: {
   platform: BoardPlatform;
   now: number;
   crowd?: CrowdLevel;
   mine: Observation[];
-  onSaved: () => void;
   defaultCollapsed?: boolean;
+  expanded: boolean;
+  onToggleExpand: (nextExpanded: boolean) => void;
+  selectedKey: string | null;
+  onSelectDirection: (directionKey: string) => void;
 }) {
   const { t, locale } = useI18n();
   const { track } = useAnalytics();
-  const [expanded, setExpanded] = useState(!defaultCollapsed);
   const sent = useRef(false);
   useEffect(() => {
     if (crowd && !sent.current) {
@@ -242,8 +371,8 @@ function PlatformCard({
     return (
       <button
         type="button"
-        onClick={() => setExpanded(true)}
-        className="panel flex min-h-[44px] w-full items-center justify-between px-4 py-2.5 text-left font-semibold transition-colors hover:bg-panel-2/50 active:scale-95"
+        onClick={() => onToggleExpand(true)}
+        className="panel flex min-h-[44px] w-full scroll-mb-32 items-center justify-between px-4 py-2.5 text-left font-semibold transition-colors hover:bg-panel-2/50 active:scale-95"
       >
         <span className="flex items-center gap-2">
           <span className="chip text-white text-xs font-semibold" style={{ background: platform.color }}>
@@ -275,7 +404,7 @@ function PlatformCard({
         {defaultCollapsed && (
           <button
             type="button"
-            onClick={() => setExpanded(false)}
+            onClick={() => onToggleExpand(false)}
             className="flex min-h-[44px] min-w-[44px] items-center justify-center text-xs text-muted hover:text-foreground active:scale-95"
             aria-label={t("station.line.tapToCollapse", { line: platform.lineName[locale] })}
           >
@@ -285,7 +414,15 @@ function PlatformCard({
       </header>
       <div className="divide-y divide-line">
         {platform.directions.map((d) => (
-          <DirectionRow key={d.key} platform={platform} direction={d} now={now} mine={myReadingFor(mine, platform.code, d.key)} onSaved={onSaved} />
+          <DirectionRow
+            key={d.key}
+            platform={platform}
+            direction={d}
+            now={now}
+            mine={myReadingFor(mine, platform.code, d.key)}
+            selected={selectedKey === d.key}
+            onSelect={() => onSelectDirection(d.key)}
+          />
         ))}
       </div>
     </article>
@@ -297,20 +434,20 @@ function DirectionRow({
   direction,
   now,
   mine,
-  onSaved,
+  selected,
+  onSelect,
 }: {
   platform: BoardPlatform;
   direction: BoardDirection;
   now: number;
   mine: Observation | null;
-  onSaved: () => void;
+  selected: boolean;
+  onSelect: () => void;
 }) {
   const { t, locale } = useI18n();
   const { track } = useAnalytics();
   const [voted, setVoted] = useState(false);
-  const [screenOpen, setScreenOpen] = useState(false);
-  const p = withLocalReading(direction.prediction, mine, { line: platform.line, direction: direction.key, station: platform.code, now });
-  const view = directionView(p, now, platform.line, lastSeenAt(direction.seenToday, now));
+  const { prediction: p, view } = computeDirectionView(platform, direction, now, mine);
   const viewed = useRef(false);
   useEffect(() => {
     if (viewed.current) return;
@@ -319,9 +456,29 @@ function DirectionRow({
   }, [direction.key, p.basis, p.confidence, platform.code, platform.line, track]);
 
   const destination = (direction.board ?? direction.label)[locale];
+  const selectedBadge = selected ? (
+    <span className="chip shrink-0 bg-led/15 text-xs font-semibold text-led">
+      <Check size={12} aria-hidden className="shrink-0" />
+      <span>{t("board.selected")}</span>
+    </span>
+  ) : null;
+
   return (
-    <div className="px-3.5 py-2 sm:px-4 sm:py-2.5" data-direction-row={`${platform.code}:${direction.key}`}>
-      <DirectionTimes view={view} now={now} destination={destination} />
+    <div
+      role="button"
+      tabIndex={0}
+      aria-pressed={selected}
+      data-direction-row={`${platform.code}:${direction.key}`}
+      onClick={(e) => {
+        if ((e.target as Element | null)?.closest?.("summary, details")) return;
+        onSelect();
+      }}
+      onKeyDown={(e) => handleDirectionRowKeyDown(e, onSelect)}
+      className={`min-h-[44px] scroll-mb-32 cursor-pointer border-l-[3px] px-3.5 py-2 transition-colors sm:px-4 sm:py-2.5 ${
+        selected ? "border-l-led bg-led/[0.04]" : "border-l-transparent hover:bg-panel-2/40"
+      }`}
+    >
+      <DirectionTimes view={view} now={now} destination={destination} badge={selectedBadge} />
       {view.state === "exact" && (
         <div className="mt-1.5 flex flex-wrap gap-2 text-xs">
           {voted ? (
@@ -332,10 +489,13 @@ function DirectionRow({
                 key={v}
                 type="button"
                 className="min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center rounded-full border border-line text-sm text-muted hover:text-foreground active:scale-95"
-                onClick={() => {
-                  track("prediction_feedback", { station: platform.code, line: platform.line, direction: direction.key, verdict: v });
-                  setVoted(true);
-                }}
+                onClick={(e) =>
+                  handleVoteClick(e, () => {
+                    track("prediction_feedback", { station: platform.code, line: platform.line, direction: direction.key, verdict: v });
+                    setVoted(true);
+                  })
+                }
+                onKeyDown={(e) => e.stopPropagation()}
               >
                 {t(`board.${v}`)}
               </button>
@@ -344,43 +504,6 @@ function DirectionRow({
         </div>
       )}
       <SeenToday trains={direction.seenToday ?? []} />
-      {view.state !== "closed" && (
-        <>
-          <BoardingButtons
-            station={platform.code}
-            line={platform.line}
-            direction={direction.key}
-            destination={destination}
-            onSaved={onSaved}
-            onUndone={onSaved}
-            onScreenSays={() => setScreenOpen((open) => !open)}
-            showScreenSays={true}
-          />
-          {screenOpen && (
-            <div className="mt-2 space-y-2 rounded-xl border border-line bg-panel p-3">
-              <QuickEntry
-                station={platform.code}
-                line={platform.line}
-                direction={direction.key}
-                destination={destination}
-                startOpen={true}
-                onSaved={() => {
-                  setScreenOpen(false);
-                  onSaved();
-                }}
-                onUndone={onSaved}
-              />
-              <button
-                type="button"
-                onClick={() => setScreenOpen(false)}
-                className="min-h-[44px] min-w-[44px] px-3 text-xs text-muted hover:text-foreground active:scale-95 flex items-center justify-center"
-              >
-                {t("common.cancel")}
-              </button>
-            </div>
-          )}
-        </>
-      )}
     </div>
   );
 }

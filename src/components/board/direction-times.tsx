@@ -53,13 +53,24 @@ export function DirectionTimes({
   view,
   now,
   destination,
+  badge,
 }: {
   view: DirectionView;
   now: number;
   destination?: ReactNode;
+  badge?: ReactNode;
 }) {
   const { t, locale } = useI18n();
-  if (view.state === "closed") return <p className="mt-2 text-muted">{t("board.notRunning")}</p>;
+  if (view.state === "closed") {
+    return badge ? (
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <p className="text-muted">{t("board.notRunning")}</p>
+        {badge}
+      </div>
+    ) : (
+      <p className="mt-2 text-muted">{t("board.notRunning")}</p>
+    );
+  }
   const est = view.state === "estimate";
   const approx = (a: { plusMinus: number | null }) => (a.plusMinus != null ? "≈" : "");
 
@@ -70,9 +81,12 @@ export function DirectionTimes({
   return (
     <div className="mt-0.5" data-board-state={view.state}>
       {destination && (
-        <div className="flex items-baseline gap-1.5 py-0.5">
-          <span className="text-xs text-muted uppercase tracking-wider shrink-0">{t("board.towards")}</span>
-          <span className="font-semibold text-base sm:text-lg text-foreground">{destination}</span>
+        <div className="flex items-center justify-between gap-2 py-0.5">
+          <div className="flex min-w-0 items-baseline gap-1.5">
+            <span className="text-xs text-muted uppercase tracking-wider shrink-0">{t("board.towards")}</span>
+            <span className="font-semibold text-base sm:text-lg text-foreground truncate">{destination}</span>
+          </div>
+          {badge}
         </div>
       )}
       <div className="flex items-baseline justify-between gap-2 flex-wrap">

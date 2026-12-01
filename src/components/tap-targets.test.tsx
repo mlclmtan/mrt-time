@@ -18,7 +18,11 @@ import { VersionFooter } from "./version-footer";
 import { OwnerHome, type Logged } from "./owner/owner-home";
 import { Landing } from "./landing";
 import { QuickEntry } from "./board/quick-entry";
+import { LiveBoard } from "./board/live-board";
+import { BoardingButtons } from "./boarding/boarding-buttons";
+import { AddReading } from "./add-reading";
 import { PlatformPicker } from "./boarding/platform-picker";
+import type { Board } from "@/lib/server/board";
 import { I18nProvider } from "./i18n";
 import { makeT } from "@/lib/i18n";
 import { en, zhHant } from "@/lib/i18n/dict";
@@ -183,6 +187,113 @@ describe("tap targets ≥ 44 px", () => {
     );
     assertAllTapTargets(html, "Landing");
   });
+
+  it("LiveBoard, docked BoardingButtons (incl. Screen panel), and AddReading all have ≥ 44 px height classes", () => {
+    const now = sgtInstant("2026-11-10", "10:20");
+    const board: Board = {
+      station: "outram-park",
+      now,
+      platforms: [
+        {
+          code: "EW16",
+          line: "EWL",
+          lineName: { en: "East–West Line", "zh-Hant": "東西線" },
+          color: "#009645",
+          inService: true,
+          directions: [
+            {
+              key: "TO_EAST",
+              label: { en: "towards Pasir Ris", "zh-Hant": "往巴西立" },
+              board: { en: "Pasir Ris", "zh-Hant": "巴西立" },
+              terminal: "EW1",
+              prediction: {
+                kind: "times",
+                headwayMin: 5,
+                waitMin: { min: 0, max: 5 },
+                band: "weekday_offpeak",
+                unstable: false,
+                confidence: "high",
+                basis: "same_day",
+                arrivals: [
+                  { at: now + 2 * 60_000, inMin: 2, errMin: 0 },
+                  { at: now + 7 * 60_000, inMin: 7, errMin: 0 },
+                  { at: now + 12 * 60_000, inMin: 12, errMin: 1 },
+                ],
+                reason: { code: "reading_ago", params: { minutes: 1 } },
+              },
+              seenToday: [{ at: now - 60_000, how: "reading", spreadMin: 0 }],
+            },
+          ],
+        },
+        {
+          code: "NE3",
+          line: "NEL",
+          lineName: { en: "North East Line", "zh-Hant": "東北線" },
+          color: "#9900aa",
+          inService: true,
+          directions: [
+            {
+              key: "TO_NORTH",
+              label: { en: "towards Punggol", "zh-Hant": "往榜鵝" },
+              board: { en: "Punggol", "zh-Hant": "榜鵝" },
+              terminal: "NE17",
+              prediction: {
+                kind: "times",
+                headwayMin: 5,
+                waitMin: { min: 0, max: 5 },
+                band: "weekday_offpeak",
+                unstable: false,
+                confidence: "medium",
+                basis: "historical",
+                arrivals: [{ at: now + 3 * 60_000, inMin: 3, errMin: 1 }],
+                reason: { code: "historical_anchor", params: { clock: "10:23", date: "2026-11-03" } },
+              },
+              seenToday: [],
+            },
+          ],
+        },
+      ],
+    };
+
+    const liveHtml = renderToStaticMarkup(
+      <I18nProvider locale="en">
+        <LiveBoard slug="outram-park" initial={{ board, alerts: null, crowd: null }} />
+      </I18nProvider>,
+    );
+    assertAllTapTargets(liveHtml, "LiveBoard");
+    expect(liveHtml).toContain('role="button"');
+    expect(liveHtml).toContain("min-h-[44px]");
+    expect(liveHtml).toContain("min-h-[56px]");
+
+    const dockOpenHtml = renderToStaticMarkup(
+      <I18nProvider locale="en">
+        <BoardingButtons
+          variant="dock"
+          station="EW16"
+          line="EWL"
+          direction="TO_EAST"
+          destination="Pasir Ris"
+          showScreenSays={true}
+          initialScreenOpen={true}
+        />
+      </I18nProvider>,
+    );
+    assertAllTapTargets(dockOpenHtml, "BoardingButtons(dock+screen)");
+
+    const addPickedHtml = renderToStaticMarkup(
+      <I18nProvider locale="en">
+        <AddReading defaultStation="EW17" defaultDirection="TO_EAST" />
+      </I18nProvider>,
+    );
+    assertAllTapTargets(addPickedHtml, "AddReading(picked)");
+
+    const addSearchHtml = renderToStaticMarkup(
+      <I18nProvider locale="en">
+        <AddReading />
+      </I18nProvider>,
+    );
+    assertAllTapTargets(addSearchHtml, "AddReading(search)");
+  });
 });
 
 describe("i18n dictionary and localized aria-labels", () => {
@@ -211,6 +322,8 @@ describe("i18n dictionary and localized aria-labels", () => {
       "trip.rail.current",
       "trip.rail.next",
       "me.legMinutes",
+      "board.selected",
+      "boarding.dockLabel",
     ] as const;
     for (const k of keys) {
       expect(en[k]).toBeTruthy();

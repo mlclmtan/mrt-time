@@ -115,7 +115,9 @@ describe("StationPage (/station/[slug])", () => {
 
     // North East Line header row is collapsed by default
     expect(html).toContain("North East Line · tap to expand");
-    // "Screen" button label is present
+    // Exactly one docked boarding bar per station page with "Screen" button
+    expect(html.match(/data-boarding=/g)).toHaveLength(1);
+    expect(html.match(/data-boarding-dock/g)).toHaveLength(1);
     expect(html).toContain("Screen");
     vi.useRealTimers();
   });
