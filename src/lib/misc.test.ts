@@ -79,3 +79,12 @@ describe("security headers", () => {
     expect(policy).toContain("camera=()");
   });
 });
+
+describe("deployment region", () => {
+  it("runs functions in Singapore, next to the Neon database and the riders", async () => {
+    // Functions in iad1 with Neon in ap-southeast-1 cost ~250 ms per query and per request.
+    const { readFileSync } = await import("node:fs");
+    const config = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8"));
+    expect(config.regions).toEqual(["sin1"]);
+  });
+});

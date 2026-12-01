@@ -1,5 +1,6 @@
 import { toNextJsHandler } from "better-auth/next-js";
-import { authConfigured, getAuth } from "@/lib/auth/server";
+import { getAuth } from "@/lib/auth/auth";
+import { authConfigured } from "@/lib/auth/server";
 
 const notConfigured = () =>
   Response.json({ error: { message: "Sign-in is not configured yet." } }, { status: 503 });
