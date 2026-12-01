@@ -34,28 +34,28 @@ export default async function MediaKitPage() {
   return (
     <div className="space-y-6 pt-6">
       <h1 className="text-3xl font-bold">{t("media.title")}</h1>
-      <p className="max-w-2xl text-muted">{t("media.intro")}</p>
+      <p className="max-w-2xl text-[17px] text-muted">{t("media.intro")}</p>
       <div className="grid gap-3 sm:grid-cols-3">
         {cards.map(([label, value]) => (
           <div key={label} className="panel p-4">
-            <div className="text-sm text-muted">{label}</div>
+            <div className="text-[15px] text-muted">{label}</div>
             <div className="led text-4xl font-bold">{value.toLocaleString("en-SG")}</div>
           </div>
         ))}
       </div>
       <section className="panel p-4">
-        <h2 className="font-semibold">{t("media.topStations")}</h2>
+        <h2 className="text-[17px] font-semibold">{t("media.topStations")}</h2>
         {top.length ? (
-          <ol className="mt-2 list-decimal pl-5 text-sm">
+          <ol className="mt-2 list-decimal pl-5 text-[17px]">
             {top.map((r) => (
               <li key={r.key}>{getStation(r.key)?.name[locale] ?? r.key}</li>
             ))}
           </ol>
         ) : (
-          <p className="mt-2 text-sm text-muted">{t("common.none")}</p>
+          <p className="mt-2 text-[17px] text-muted">{t("common.none")}</p>
         )}
       </section>
-      <p className="text-sm text-muted">{t("media.contact")}</p>
+      <p className="text-[15px] text-muted">{t("media.contact")}</p>
       <ShareButton path={localePath(locale, "/media-kit")} title={t("media.title")} contentType="media_kit" />
     </div>
   );

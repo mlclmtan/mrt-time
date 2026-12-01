@@ -13,7 +13,7 @@ export function textPage(path: string, titleKey: DictKey, bodyKey: DictKey) {
     return (
       <article className="max-w-2xl space-y-4 pt-6">
         <h1 className="text-3xl font-bold">{t(titleKey)}</h1>
-        <p className="leading-relaxed text-muted">{t(bodyKey)}</p>
+        <p className="text-[17px] leading-relaxed text-muted">{t(bodyKey)}</p>
       </article>
     );
   }

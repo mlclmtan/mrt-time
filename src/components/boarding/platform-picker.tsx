@@ -34,16 +34,16 @@ export function PlatformPicker({
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2 text-sm">
+      <div className="flex flex-wrap items-center gap-2 text-[17px]">
         {station && dir ? (
           <span className="font-semibold">
             {t("picker.current", { station: station.name[locale], dest: dir.board[locale] })}
-            <span className="ml-1 text-xs text-muted">{value?.station}</span>
+            <span className="ml-1 text-[13px] text-muted">{value?.station}</span>
           </span>
         ) : (
           <span className="text-muted">{t("picker.none")}</span>
         )}
-        <button type="button" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-accent underline" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <button type="button" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-[15px] text-accent underline" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {t("entry.change")}
         </button>
       </div>
@@ -61,14 +61,14 @@ export function PlatformPicker({
       )}
       {open && (
         <div className="space-y-2 rounded-lg border border-line p-3">
-          <input type="search" className="field" placeholder={t("add.search")} aria-label={t("add.search")} value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" className="field text-[17px]" placeholder={t("add.search")} aria-label={t("add.search")} value={query} onChange={(e) => setQuery(e.target.value)} />
           {results.length > 0 && (
             <ul className="flex flex-wrap gap-1.5">
               {results.map((s) => (
                 <li key={s.slug}>
                   <button
                     type="button"
-                    className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border px-3 py-1.5 text-sm ${s.slug === slug ? "border-led text-led" : "border-line"}`}
+                    className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border px-3 py-1.5 text-[15px] ${s.slug === slug ? "border-led text-led" : "border-line"}`}
                     onClick={() => {
                       setSlug(s.slug);
                       setQuery("");
@@ -100,7 +100,7 @@ export function PlatformPicker({
                         {c.station}
                       </span>
                     )}
-                    <span className="font-bold">{c.board[locale]}</span>
+                    <span className="text-[17px] font-bold">{c.board[locale]}</span>
                   </button>
                 );
               })}

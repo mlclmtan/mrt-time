@@ -96,7 +96,7 @@ export function CommutePanel({
   const idle = progress.state === "idle" || progress.state === "finished";
   // Waiting for the server to catch up with a just-finished trip: nothing stale.
   if (tripState === "finished" && !idle) return null;
-  if (!leaveNow) return <p className="panel p-4 text-sm text-muted">{t("commute.empty")}</p>;
+  if (!leaveNow) return <p className="panel p-4 text-[17px] text-muted">{t("commute.empty")}</p>;
   // On board (or changing trains): no "Next departures" — it would list the
   // train already boarded. Back once the trip is finished or dismissed.
   const moving = MOVING.includes(progress.state) || (tripState != null && MOVING.includes(tripState));
@@ -108,18 +108,18 @@ export function CommutePanel({
   return (
     <div className="space-y-3" data-commute-state={tripState ?? progress.state}>
       {!idle && (
-        <p className="text-sm text-accent">
+        <p className="text-[15px] text-accent">
           {t(`commute.state.${progress.state as Exclude<typeof progress.state, "idle" | "finished">}`, { time: clock(progress.startAt) })}
         </p>
       )}
 
       <section aria-labelledby="leave-now" className="panel p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="leave-now" className="font-semibold tabular" aria-live="off">
+          <h2 id="leave-now" className="text-[17px] font-semibold tabular" aria-live="off">
             {idle ? leaveHeader(t, rows, now) : t("commute.continueNow")}
           </h2>
           {active && now > 0 && (
-            <span className="tabular text-sm text-muted" aria-live="off">
+            <span className="tabular text-[15px] text-muted" aria-live="off">
               {idle
                 ? t("commute.leaveBy", { time: clock(active.leaveAt) })
                 : untilFirst > 0
@@ -129,8 +129,8 @@ export function CommutePanel({
           )}
         </div>
         <p className="led mt-1 text-3xl font-bold">{arriveText(t, active)}</p>
-        <p className="tabular text-xs text-muted">{t("commute.bestWorst", { best: clock(active.best), worst: clock(active.worst) })}</p>
-        <ul className="mt-3 space-y-2 text-sm">
+        <p className="tabular text-[13px] text-muted">{t("commute.bestWorst", { best: clock(active.best), worst: clock(active.worst) })}</p>
+        <ul className="mt-3 space-y-2 text-[17px]">
           {active.rides.map((r, i) => (
             <li key={`${r.from}-${i}`} className="space-y-0.5">
               <div className="flex flex-wrap items-center gap-2">
@@ -141,7 +141,7 @@ export function CommutePanel({
                 <span className="led tabular">{boardText(r)}</span>
                 <span className={`chip ${confidenceClass(r.confidence)}`}>{t(`conf.${r.confidence}`)}</span>
               </div>
-              <p className="text-xs text-muted">{rideReason(t, r, now || view.generatedAt, locale)}</p>
+              <p className="text-[13px] text-muted">{rideReason(t, r, now || view.generatedAt, locale)}</p>
               {r.tip && (
                 // The icon sits on the first line; the whole tip wraps (never cut short).
                 <p className="door-tip flex items-start gap-1.5 text-[17px] leading-6 text-led">
@@ -158,10 +158,10 @@ export function CommutePanel({
 
       {departures.length > 0 && (
         <section aria-labelledby="next-departures" className="panel p-4">
-          <h2 id="next-departures" className="font-semibold">
+          <h2 id="next-departures" className="text-[17px] font-semibold">
             {t("commute.title")}
           </h2>
-          {ranged && <p className="mt-1 text-xs text-warn">{t("commute.ranged")}</p>}
+          {ranged && <p className="mt-1 text-[13px] text-warn">{t("commute.ranged")}</p>}
           <ol className="mt-2 divide-y divide-line">
             {departures.map((row) => (
               <li key={row.leaveAt} className="py-2">
@@ -171,7 +171,7 @@ export function CommutePanel({
                     <span className="sr-only">{t("commute.col.leave")} </span>
                     {clock(row.leaveAt)}
                   </span>
-                  <span className="tabular text-sm font-semibold">
+                  <span className="tabular text-[15px] font-semibold">
                     <span aria-hidden className="mr-1 font-normal text-muted">
                       →
                     </span>
@@ -179,7 +179,7 @@ export function CommutePanel({
                     {row.ranged && row.worst > row.best ? `${clock(row.best)}–${clock(row.worst)}` : clock(row.arriveAt)}
                   </span>
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs">
+                <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px]">
                   {row.rides.map((r, i) => (
                     <span key={i} className="flex items-center gap-1.5">
                       {i > 0 && <span className={`chip ${catchClass(r)}`}>{catchText(t, r)}</span>}
@@ -193,7 +193,7 @@ export function CommutePanel({
           </ol>
         </section>
       )}
-      {staleAt && <p className="text-xs text-warn">{t("commute.stale", { time: clock(view.generatedAt) })}</p>}
+      {staleAt && <p className="text-[13px] text-warn">{t("commute.stale", { time: clock(view.generatedAt) })}</p>}
     </div>
   );
 }

@@ -56,32 +56,32 @@ export function OwnerSettings({ isOwner, pushReady, vapidKey }: { isOwner: boole
     <section className="panel space-y-3 p-4">
       {isOwner && (
         <div className="space-y-2">
-          <h2 className="font-semibold">{t("settings.push")}</h2>
+          <h2 className="text-[17px] font-semibold">{t("settings.push")}</h2>
           {pushReady ? (
             <div className="flex gap-2">
-              <button type="button" className="btn btn-secondary py-2 text-sm" onClick={() => void enablePush()}>
+              <button type="button" className="btn btn-secondary py-2 text-[15px]" onClick={() => void enablePush()}>
                 {t("settings.push.enable")}
               </button>
               {endpoint && (
-                <button type="button" className="btn btn-secondary py-2 text-sm" onClick={() => void testPush()}>
+                <button type="button" className="btn btn-secondary py-2 text-[15px]" onClick={() => void testPush()}>
                   {t("settings.push.test")}
                 </button>
               )}
             </div>
           ) : (
-            <p className="text-sm text-muted">{t("settings.push.unavailable")}</p>
+            <p className="text-[17px] text-muted">{t("settings.push.unavailable")}</p>
           )}
         </div>
       )}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn btn-secondary py-2 text-sm" onClick={() => void addPasskey()}>
+        <button type="button" className="btn btn-secondary py-2 text-[15px]" onClick={() => void addPasskey()}>
           {t("settings.passkey")}
         </button>
-        <button type="button" className="btn btn-secondary py-2 text-sm" onClick={() => void signOut()}>
+        <button type="button" className="btn btn-secondary py-2 text-[15px]" onClick={() => void signOut()}>
           {t("settings.signOut")}
         </button>
       </div>
-      {message && <p className="text-sm text-muted">{message}</p>}
+      {message && <p className="text-[15px] text-muted">{message}</p>}
     </section>
   );
 }

@@ -46,8 +46,8 @@ describe("StationsList component", () => {
     expect(html).toMatch(/<button[^>]*role="tab"[^>]*aria-selected="true"[^>]*>Frequent<\/button>/);
     // By line segment is NOT selected
     expect(html).toMatch(/<button[^>]*role="tab"[^>]*aria-selected="false"[^>]*>By line<\/button>/);
-    // Uppercase heading with count >= 12px
-    expect(html).toMatch(/<h2[^>]*class="[^"]*text-xs[^"]*uppercase[^"]*"[^>]*>All stations \(\d+\)<\/h2>/);
+    // Uppercase heading with count >= 13px
+    expect(html).toMatch(/<h2[^>]*class="[^"]*text-\[13px\][^"]*uppercase[^"]*"[^>]*>All stations \(\d+\)<\/h2>/);
   });
 
   it("renders empty state for My stations when no usage yet", () => {
@@ -111,7 +111,11 @@ describe("StationsList component", () => {
       const html = renderStationsList(locale, tab);
       expect(html).toContain("data-letter-index");
       expect(html).toContain("w-11");
+      expect(html).toContain("min-w-[44px]");
+      expect(html).toContain("pl-3");
+      expect(html).toContain("w-6");
       expect(html).toContain("min-h-[16px]");
+      expect(html).toContain("pr-10");
       expect(html).toContain("content-visibility:auto");
       expect(html).toContain("contain-intrinsic-size:");
 
@@ -124,14 +128,16 @@ describe("StationsList component", () => {
     }
   });
 
-  it("renders uniform row height (>= 56px) and hides letter index in Near me and By line views", () => {
+  it("renders uniform row height (>= 56px) and hides letter index and reserved padding in Near me and By line views", () => {
     const frequentHtml = renderStationsList("en", "frequent");
     expect(frequentHtml).toContain("h-16 min-h-[56px]");
+    expect(frequentHtml).toContain("pr-10");
 
     for (const tab of ["near", "line"] as const) {
       const html = renderStationsList("en", tab);
       expect(html).not.toContain("data-letter-index");
       expect(html).not.toContain("data-letter-group=");
+      expect(html).not.toContain("pr-10");
     }
   });
 });

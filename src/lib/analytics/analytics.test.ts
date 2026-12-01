@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { EVENT_NAMES, EVENT_SCHEMAS, cleanReferrer, cleanRoute, envelopeSchema, isFirstPartyOnly, validateEvent } from "./events";
+import { EVENT_NAMES as CLIENT_EVENT_NAMES, validateClientEvent } from "./event-names";
 import { consentModeSignals, parseConsent, serializeConsent } from "./consent";
 import { cleanIds, thirdPartyScripts } from "./scripts";
 import { vercelInsights, vercelSafeUrl } from "./vercel";
@@ -68,6 +69,43 @@ describe("event taxonomy", () => {
       // Unknown keys are rejected (strict objects).
       expect(EVENT_SCHEMAS[name].safeParse({ email: "a@b.c" }).success).toBe(false);
     }
+  });
+
+  it("client allow-list EVENT_NAMES is zod-free and matches EVENT_SCHEMAS keys", () => {
+    expect([...CLIENT_EVENT_NAMES]).toEqual(Object.keys(EVENT_SCHEMAS));
+    expect(new Set(CLIENT_EVENT_NAMES).size).toBe(Object.keys(EVENT_SCHEMAS).length);
+    const eventNamesSource = readFileSync(join(process.cwd(), "src/lib/analytics/event-names.ts"), "utf8");
+    expect(eventNamesSource).not.toMatch(/from\s+["']zod["']/);
+    expect(eventNamesSource).not.toMatch(/from\s+["']\.\/events["']/);
+
+    // Client modules only ever import types from events.ts (never runtime schemas / zod).
+    for (const rel of [
+      "src/components/analytics/analytics-provider.tsx",
+      "src/components/analytics/health-monitor.tsx",
+      "src/lib/analytics/health.ts",
+      "src/lib/analytics/mapping.ts",
+      "src/components/voc/feedback-widget.tsx",
+      "src/components/owner/trip-timeline.tsx",
+    ]) {
+      const src = readFileSync(join(process.cwd(), rel), "utf8");
+      const eventImports = src.match(/^import\s+.*events["'];?$/gm) ?? [];
+      for (const imp of eventImports) {
+        expect(imp, `${rel} must only import type from events`).toMatch(/^import\s+type\b/);
+      }
+    }
+
+    expect(validateClientEvent("station_view", { station: "outram-park" })).toEqual({
+      ok: true,
+      name: "station_view",
+      props: { station: "outram-park" },
+    });
+    expect(validateClientEvent("standalone_open", undefined)).toEqual({
+      ok: true,
+      name: "standalone_open",
+      props: {},
+    });
+    expect(validateClientEvent("made_up", {})).toEqual({ ok: false, error: "unknown_event" });
+    expect(validateClientEvent(123, {})).toEqual({ ok: false, error: "unknown_event" });
   });
 
   it("validates props per event name", () => {

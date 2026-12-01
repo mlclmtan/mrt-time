@@ -37,14 +37,14 @@ export function SignInButtons() {
   }
   return (
     <div className="flex flex-col gap-3">
-      <button type="button" className="btn btn-primary" disabled={busy !== null} onClick={() => void google()}>
+      <button type="button" className="btn btn-primary text-[17px]" disabled={busy !== null} onClick={() => void google()}>
         {t("signIn.google")}
       </button>
-      <button type="button" className="btn btn-secondary" disabled={busy !== null} onClick={() => void passkey()}>
+      <button type="button" className="btn btn-secondary text-[17px]" disabled={busy !== null} onClick={() => void passkey()}>
         {t("signIn.passkey")}
       </button>
       {message && (
-        <p role="alert" className="text-sm text-bad">
+        <p role="alert" className="text-[15px] text-bad">
           {message}
         </p>
       )}

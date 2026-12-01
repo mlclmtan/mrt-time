@@ -37,7 +37,7 @@ export default async function AddPage() {
   return (
     <div className="mx-auto max-w-md space-y-4 pt-4">
       <h1 className="text-2xl font-bold">{t("reading.title")}</h1>
-      <p className="text-sm text-muted">{t("add.intro")}</p>
+      <p className="text-[17px] text-muted">{t("add.intro")}</p>
       <AddReading defaultStation={preset?.station} defaultDirection={preset?.direction} />
     </div>
   );

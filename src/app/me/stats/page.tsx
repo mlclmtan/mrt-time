@@ -41,8 +41,8 @@ function Section({ title, intro, children }: { title: string; intro?: string; ch
   return (
     <section className="panel space-y-3 p-4">
       <div>
-        <h2 className="font-semibold">{title}</h2>
-        {intro && <p className="text-sm text-muted">{intro}</p>}
+        <h2 className="text-[17px] font-semibold">{title}</h2>
+        {intro && <p className="text-[15px] text-muted">{intro}</p>}
       </div>
       {children}
     </section>
@@ -52,9 +52,9 @@ function Section({ title, intro, children }: { title: string; intro?: string; ch
 function SpreadTable({ t, rows }: { t: T; rows: { key: string; where: React.ReactNode; s: Spread }[] }) {
   return (
     <div className="overflow-x-auto">
-      <table className="tabular w-full text-sm">
+      <table className="tabular w-full text-[15px]">
         <thead>
-          <tr className="text-left text-xs text-muted">
+          <tr className="text-left text-[13px] text-muted">
             <th className="py-1 pr-3 font-normal">{t("stats.col.where")}</th>
             <th className="py-1 pr-3 font-normal">{t("stats.col.trips")}</th>
             <th className="py-1 pr-3 font-normal">{t("stats.col.usual")}</th>
@@ -94,12 +94,12 @@ export default async function StatsPage() {
   return (
     <div className="space-y-6 pt-6" data-clarity-mask="True">
       <StatsTracker trips={tripCount} />
-      <Link href={localePath(locale, "/me")} className="inline-flex min-h-[44px] items-center text-sm text-accent underline">
+      <Link href={localePath(locale, "/me")} className="inline-flex min-h-[44px] items-center text-[15px] text-accent underline">
         ← {t("stats.back")}
       </Link>
       <div className="space-y-1">
         <h1 className="text-3xl font-bold">{t("stats.title")}</h1>
-        <p className="max-w-2xl text-sm text-muted">{t("stats.intro", { days: DAYS })}</p>
+        <p className="max-w-2xl text-[17px] text-muted">{t("stats.intro", { days: DAYS })}</p>
       </div>
 
       <Section title={t("stats.summary")}>
@@ -112,12 +112,12 @@ export default async function StatsPage() {
             ] as [DictKey, string][]
           ).map(([key, value]) => (
             <div key={key} className="rounded-lg bg-panel-2 p-3">
-              <div className="text-xs text-muted">{t(key)}</div>
+              <div className="text-[13px] text-muted">{t(key)}</div>
               <div className="led text-2xl font-bold">{value}</div>
             </div>
           ))}
         </div>
-        {tripCount === 0 && <p className="text-sm text-muted">{t("stats.empty")}</p>}
+        {tripCount === 0 && <p className="text-[17px] text-muted">{t("stats.empty")}</p>}
       </Section>
 
       <Section title={`${t("stats.best.title")} (${unit})`}>
@@ -126,7 +126,7 @@ export default async function StatsPage() {
             {t("stats.best.body", { from: best.slot, to: clockFromMinutes(clockMinutes(best.slot) + 9), n: best.median, count: best.count })}
           </p>
         ) : (
-          <p className="text-sm text-muted">{t("stats.best.none")}</p>
+          <p className="text-[17px] text-muted">{t("stats.best.none")}</p>
         )}
         {stats.bestLeave && (
           <>
@@ -137,11 +137,11 @@ export default async function StatsPage() {
               emptyText={t("stats.chart.empty")}
               unit={unit}
             />
-            <details className="text-sm">
+            <details className="text-[15px]">
               <summary className="flex min-h-[44px] cursor-pointer items-center text-muted">{t("stats.best.all")}</summary>
               <table className="tabular mt-2 w-full">
                 <thead>
-                  <tr className="text-left text-xs text-muted">
+                  <tr className="text-left text-[13px] text-muted">
                     <th className="py-1 pr-3 font-normal">{t("stats.col.leave")}</th>
                     <th className="py-1 pr-3 font-normal">{t("stats.col.trips")}</th>
                     <th className="py-1 pr-3 font-normal">{t("stats.col.usual")}</th>
@@ -188,7 +188,7 @@ export default async function StatsPage() {
 
       <Section title={t("stats.wait.title")} intro={t("stats.wait.intro")}>
         {stats.waits.length === 0 ? (
-          <p className="text-sm text-muted">{t("stats.wait.none")}</p>
+          <p className="text-[17px] text-muted">{t("stats.wait.none")}</p>
         ) : (
           <SpreadTable
             t={t}
@@ -199,7 +199,7 @@ export default async function StatsPage() {
                 <span className="flex flex-wrap items-center gap-1.5">
                   <Chip code={w.station} />
                   <span>{stationName(w.station, locale)}</span>
-                  {w.direction && <span className="text-xs text-muted">{t("stats.towards", { place: towards(w.station, w.direction, locale) })}</span>}
+                  {w.direction && <span className="text-[13px] text-muted">{t("stats.towards", { place: towards(w.station, w.direction, locale) })}</span>}
                 </span>
               ),
             }))}
@@ -209,7 +209,7 @@ export default async function StatsPage() {
 
       <Section title={t("stats.change.title")} intro={t("stats.change.intro")}>
         {stats.changes.length === 0 ? (
-          <p className="text-sm text-muted">{t("stats.change.none")}</p>
+          <p className="text-[17px] text-muted">{t("stats.change.none")}</p>
         ) : (
           <SpreadTable
             t={t}
@@ -231,7 +231,7 @@ export default async function StatsPage() {
 
       <Section title={t("stats.ride.title")} intro={t("stats.ride.intro")}>
         {stats.rides.length === 0 ? (
-          <p className="text-sm text-muted">{t("stats.ride.none")}</p>
+          <p className="text-[17px] text-muted">{t("stats.ride.none")}</p>
         ) : (
           <SpreadTable
             t={t}

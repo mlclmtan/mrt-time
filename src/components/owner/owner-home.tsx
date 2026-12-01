@@ -301,7 +301,7 @@ export function OwnerHome({
     <div className="space-y-5" data-clarity-mask="True">
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="text-2xl font-bold">{t("owner.title")}</h1>
-        <select className="field ml-auto w-auto" value={key} onChange={(e) => choose(e.target.value)} aria-label={t("owner.journeys")}>
+        <select className="field ml-auto w-auto text-[17px]" value={key} onChange={(e) => choose(e.target.value)} aria-label={t("owner.journeys")}>
           {journeys.map((j) => (
             <option key={j.key} value={j.key}>
               {j.name}
@@ -333,13 +333,13 @@ export function OwnerHome({
         </div>
       )}
       {toast && (
-        <div role="status" className="space-y-2 rounded-lg bg-go/10 px-3 py-2 text-sm">
+        <div role="status" className="space-y-2 rounded-lg bg-go/10 px-3 py-2 text-[17px]">
           <div className="flex items-center justify-between gap-3">
             <span className={`flex-1 font-semibold ${toast.queued ? "text-warn" : "text-go"}`}>{toast.text}</span>
             {!toast.queued && (
               <button
                 type="button"
-                className="min-h-[44px] min-w-[44px] px-3 font-semibold text-led hover:text-led/80 active:scale-95 flex items-center justify-center"
+                className="min-h-[44px] min-w-[44px] px-3 text-[15px] font-semibold text-led hover:text-led/80 active:scale-95 flex items-center justify-center"
                 onClick={() => void undo()}
               >
                 {t("owner.undo")}
@@ -347,14 +347,14 @@ export function OwnerHome({
             )}
           </div>
           {toast.id != null && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/40 pt-2 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/40 pt-2 text-[13px]">
               <span className="text-muted">{t("trip.action.wrongTime")}</span>
               <div className="flex items-center gap-2">
                 {FIX_MINUTES.map((m) => (
                   <button
                     key={m}
                     type="button"
-                    className="min-h-[44px] min-w-[44px] px-3 py-2 rounded-lg border border-line bg-panel-2 font-semibold text-xs tabular flex items-center justify-center active:scale-95"
+                    className="min-h-[44px] min-w-[44px] px-3 py-2 rounded-lg border border-line bg-panel-2 font-semibold text-[13px] tabular flex items-center justify-center active:scale-95"
                     onClick={() => void fixTime(m)}
                   >
                     {t("time.minus", { n: m })}
@@ -372,31 +372,31 @@ export function OwnerHome({
       <section className="panel space-y-3 p-4" aria-label={t("owner.logTitle")}>
         {/* GPS never overrides the journey step (underground it is unreliable): only offered without one. */}
         <PlatformPicker key={selected ? `${selected.station}-${selected.direction}` : "none"} value={selected} onChange={setOverride} surface="home" geo={!fromStep} />
-        <p className="text-xs text-muted">{t("owner.otherSteps")}</p>
+        <p className="text-[13px] text-muted">{t("owner.otherSteps")}</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {others.map((k) => (
-            <button key={k} type="button" onClick={() => void log(k)} className="btn btn-secondary min-h-12">
+            <button key={k} type="button" onClick={() => void log(k)} className="btn btn-secondary min-h-12 text-[15px]">
               {label(k)}
             </button>
           ))}
         </div>
-        {queue.waiting > 0 && <p className="text-xs text-warn">{t("queue.waiting", { n: queue.waiting })}</p>}
+        {queue.waiting > 0 && <p className="text-[13px] text-warn">{t("queue.waiting", { n: queue.waiting })}</p>}
       </section>
 
       <details className="panel p-4" open={mine.length > 0}>
-        <summary className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center font-semibold">{t("timeline.title", { n: logged.length })}</summary>
+        <summary className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center text-[17px] font-semibold">{t("timeline.title", { n: logged.length })}</summary>
         <div className="mt-3">
           <TripTimeline events={logged} onChanged={() => void reload()} />
         </div>
-        <Link href={href("/me/stats")} className="mt-2 inline-flex min-h-[44px] min-w-[44px] items-center text-sm text-accent underline">
+        <Link href={href("/me/stats")} className="mt-2 inline-flex min-h-[44px] min-w-[44px] items-center text-[15px] text-accent underline">
           {t("stats.link")}
         </Link>
       </details>
 
       <VersionFooter />
       <section>
-        <h2 className="mb-2 font-semibold">{t("owner.reading")}</h2>
-        {entry && <p className="text-sm text-muted">{stationForCode(entry.station)?.name[locale]} · {entry.station}</p>}
+        <h2 className="mb-2 text-[17px] font-semibold">{t("owner.reading")}</h2>
+        {entry && <p className="text-[15px] text-muted">{stationForCode(entry.station)?.name[locale]} · {entry.station}</p>}
         {entry ? (
           <QuickEntry
             key={`${entry.station}-${entry.direction}`}
@@ -408,12 +408,12 @@ export function OwnerHome({
             onUndone={() => setRefresh((n) => n + 1)}
           />
         ) : null}
-        <Link href={href("/add")} className="mt-2 inline-flex min-h-[44px] min-w-[44px] items-center text-sm text-accent underline">
+        <Link href={href("/add")} className="mt-2 inline-flex min-h-[44px] min-w-[44px] items-center text-[15px] text-accent underline">
           {t("owner.otherStation")}
         </Link>
       </section>
       <section>
-        <h2 className="mb-2 font-semibold">{t("plan.title")}</h2>
+        <h2 className="mb-2 text-[17px] font-semibold">{t("plan.title")}</h2>
         <Planner
           key={key}
           stations={stations}

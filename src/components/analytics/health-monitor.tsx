@@ -10,7 +10,7 @@ import {
   installGlobalErrorHandlers,
   resetPageErrors,
 } from "@/lib/analytics/health";
-import { cleanRoute } from "@/lib/analytics/events";
+import { cleanRoute } from "@/lib/analytics/event-names";
 
 export function HealthMonitor() {
   const { track } = useAnalytics();

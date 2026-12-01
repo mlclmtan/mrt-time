@@ -41,23 +41,23 @@ export default function GlobalError({
           <h2 className="text-xl font-bold text-[#e6edf3]">
             Something went wrong / 出了點問題
           </h2>
-          <p className="text-sm text-[#8b949e]">
+          <p className="text-[17px] text-[#8b949e]">
             An unexpected error occurred. You can retry or head back to Home.
           </p>
-          <p className="text-sm text-[#8b949e]">
+          <p className="text-[17px] text-[#8b949e]">
             發生非預期的錯誤。你可以點擊重試，或返回首頁。
           </p>
           <div className="flex flex-col gap-3 pt-2 sm:flex-row">
             <button
               type="button"
               onClick={() => reset()}
-              className="flex min-h-[48px] flex-1 items-center justify-center rounded-xl bg-[#58a6ff] px-4 py-3 text-base font-bold text-[#0f1316] hover:bg-[#58a6ff]/90 active:scale-95 cursor-pointer"
+              className="flex min-h-[48px] flex-1 items-center justify-center rounded-xl bg-[#58a6ff] px-4 py-3 text-[17px] font-bold text-[#0f1316] hover:bg-[#58a6ff]/90 active:scale-95 cursor-pointer"
             >
               Try again / 再試一次
             </button>
             <Link
               href="/"
-              className="flex min-h-[48px] flex-1 items-center justify-center rounded-xl border border-[#30363d] bg-[#21262d] px-4 py-3 text-base font-bold text-[#e6edf3] hover:bg-[#30363d] active:scale-95 text-center cursor-pointer"
+              className="flex min-h-[48px] flex-1 items-center justify-center rounded-xl border border-[#30363d] bg-[#21262d] px-4 py-3 text-[17px] font-bold text-[#e6edf3] hover:bg-[#30363d] active:scale-95 text-center cursor-pointer"
             >
               Go to Home / 回首頁
             </Link>

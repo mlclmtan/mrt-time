@@ -87,7 +87,7 @@ function StationRow({
               <span className="inline-block h-4 w-10 rounded bg-panel-2 animate-pulse" aria-hidden />
             ) : (
               <span
-                className="font-mono text-sm font-semibold tabular text-led"
+                className="font-mono text-[17px] font-semibold tabular text-led"
                 aria-label={t("stations.nextTrain")}
               >
                 {inlineNextTrain}
@@ -216,11 +216,11 @@ function LetterIndex({
         </div>
       )}
 
-      {/* >= 44px wide hit strip */}
+      {/* >= 44px wide hit strip (invisible left padding + slim visible pill) */}
       <nav
         aria-label={t("stations.index.label")}
         data-letter-index
-        className="pointer-events-auto flex max-h-full w-11 touch-none select-none flex-col items-end justify-center overflow-y-auto pr-1 no-scrollbar"
+        className="pointer-events-auto flex max-h-full w-11 min-w-[44px] touch-none select-none flex-col items-end justify-center overflow-y-auto pl-3 pr-1 no-scrollbar"
         onPointerDown={(e) => {
           e.preventDefault();
           if (clearTimerRef.current) clearTimeout(clearTimerRef.current);
@@ -258,7 +258,7 @@ function LetterIndex({
                     onSelectLetter(letter, false);
                   }
                 }}
-                className={`flex min-h-[16px] max-h-[22px] w-7 flex-1 items-center justify-center text-[12px] font-semibold leading-none transition-transform duration-100 motion-reduce:transition-none ${
+                className={`flex min-h-[16px] max-h-[22px] w-6 flex-1 items-center justify-center text-[12px] font-semibold leading-none transition-transform duration-100 motion-reduce:transition-none ${
                   isActive
                     ? "scale-125 font-bold text-led motion-reduce:scale-100"
                     : "text-muted hover:text-ink"
@@ -480,7 +480,7 @@ export function StationsList({ initialTab }: { initialTab?: StationTab } = {}) {
 
         {/* Segmented control: Frequent · Near me · A–Z · By line (each >= 44px) */}
         {!isSearching && (
-          <div className="grid grid-cols-4 gap-1 rounded-xl bg-panel p-1 text-sm font-medium" role="tablist">
+          <div className="grid grid-cols-4 gap-1 rounded-xl bg-panel p-1 text-[15px] font-medium" role="tablist">
             {(["frequent", "near", "az", "line"] as const).map((key) => {
               const active = tab === key;
               const label =
@@ -496,7 +496,7 @@ export function StationsList({ initialTab }: { initialTab?: StationTab } = {}) {
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  className={`flex min-h-[44px] items-center justify-center rounded-lg px-2 text-center text-sm font-medium transition-colors ${
+                  className={`flex min-h-[44px] items-center justify-center rounded-lg px-2 text-center text-[15px] font-medium transition-colors ${
                     active ? "bg-panel-2 font-semibold text-ink shadow-sm" : "text-muted hover:text-ink"
                   }`}
                   onClick={() => {
@@ -522,12 +522,12 @@ export function StationsList({ initialTab }: { initialTab?: StationTab } = {}) {
       {isSearching ? (
         <section aria-label={t("stations.section.search")} className="space-y-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+            <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted">
               {t("stations.section.search")} ({sections[0]?.stations.length ?? 0})
             </h2>
           </div>
           {sections[0]?.stations.length === 0 ? (
-            <div className="panel p-4 text-center text-sm text-muted">
+            <div className="panel p-4 text-center text-[17px] text-muted">
               {locale === "zh-Hant" ? "找不到符合的車站" : "No stations found"}
             </div>
           ) : (
@@ -548,7 +548,7 @@ export function StationsList({ initialTab }: { initialTab?: StationTab } = {}) {
         <>
           {/* Near me status message */}
           {tab === "near" && (
-            <p className="text-xs text-muted">
+            <p className="text-[13px] text-muted">
               {geo.state === "denied"
                 ? t("geo.denied")
                 : geo.state === "locating"
@@ -559,7 +559,7 @@ export function StationsList({ initialTab }: { initialTab?: StationTab } = {}) {
 
           {/* Empty hint when frequent tab has no pinned or recent stations */}
           {tab === "frequent" && pinnedSlugs.length === 0 && recentSlugs.length === 0 && (
-            <div className={`panel flex min-h-[56px] items-center justify-center p-4 text-center text-sm text-muted ${showLetterGrouping ? "mr-8" : ""}`}>
+            <div className={`panel flex min-h-[56px] items-center justify-center p-4 text-center text-[17px] text-muted ${showLetterGrouping ? "mr-10" : ""}`}>
               {t("stations.empty.myStations")}
             </div>
           )}
@@ -571,19 +571,19 @@ export function StationsList({ initialTab }: { initialTab?: StationTab } = {}) {
               const isGroupedAll = showLetterGrouping && section.id === "all";
               return (
                 <section key={section.id} className="space-y-2" aria-label={t(section.titleKey)}>
-                  <div className={`flex items-center justify-between ${showLetterGrouping ? "pr-8" : ""}`}>
-                    <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+                  <div className={`flex items-center justify-between ${showLetterGrouping ? "pr-10" : ""}`}>
+                    <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted">
                       {t(section.titleKey)} ({section.stations.length})
                     </h2>
                     {section.id === "pinned" && (
                       <div className="flex items-center gap-2">
                         {isRevalidating && (
-                          <span className="text-xs font-medium text-muted animate-pulse">
+                          <span className="text-[13px] font-medium text-muted animate-pulse">
                             {t("snap.updating")}
                           </span>
                         )}
                         {!isRevalidating && snapshotSavedAt && ageLabel(snapshotSavedAt, now, locale) && (
-                          <span className="text-xs font-medium text-muted">
+                          <span className="text-[13px] font-medium text-muted">
                             {ageLabel(snapshotSavedAt, now, locale)}
                           </span>
                         )}
@@ -611,12 +611,12 @@ export function StationsList({ initialTab }: { initialTab?: StationTab } = {}) {
                         >
                           <h3
                             id={`station-group-${group.letter}`}
-                            className="sticky z-10 -mx-4 flex h-8 items-center border-b border-line/60 bg-bg/95 pl-4 pr-12 text-xs font-bold uppercase tracking-wider text-muted backdrop-blur-sm"
+                            className="sticky z-10 -mx-4 flex h-8 items-center border-b border-line/60 bg-bg/95 pl-4 pr-12 text-[13px] font-bold uppercase tracking-wider text-muted backdrop-blur-sm"
                             style={{ top: `${stickyBarHeight}px` }}
                           >
                             {group.letter}
                           </h3>
-                          <ul className="grid gap-2 pr-8 sm:grid-cols-2">
+                          <ul className="grid gap-2 pr-10 sm:grid-cols-2">
                             {group.stations.map((s) => (
                               <li key={`${section.id}-${group.letter}-${s.slug}`}>
                                 <StationRow
@@ -631,7 +631,7 @@ export function StationsList({ initialTab }: { initialTab?: StationTab } = {}) {
                       ))}
                     </div>
                   ) : (
-                    <ul className={`grid gap-2 sm:grid-cols-2 ${showLetterGrouping ? "pr-8" : ""}`}>
+                    <ul className={`grid gap-2 sm:grid-cols-2 ${showLetterGrouping ? "pr-10" : ""}`}>
                       {section.stations.map((s) => (
                         <li key={`${section.id}-${s.slug}`}>
                           <StationRow

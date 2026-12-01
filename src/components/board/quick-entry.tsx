@@ -140,7 +140,7 @@ export function QuickEntry({
 
   return (
     <div className="mt-3 rounded-xl border border-line bg-bg/40 p-3" data-quick-entry={`${station}:${direction}`}>
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-2 text-[17px]">
         <span className="text-muted">{t("entry.boardSays")}</span>
         <span>{t("entry.next", { dest: destination })}</span>
         {slot(0)}
@@ -155,7 +155,7 @@ export function QuickEntry({
             <span>{t("unit.min")}</span>
           </>
         ) : (
-          <button type="button" className="inline-flex min-h-[44px] min-w-[44px] items-center px-2 text-xs text-accent underline" onClick={() => setThird(true)}>
+          <button type="button" className="inline-flex min-h-[44px] min-w-[44px] items-center px-2 text-[15px] text-accent underline" onClick={() => setThird(true)}>
             {t("entry.addThird")}
           </button>
         )}
@@ -170,7 +170,7 @@ export function QuickEntry({
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex items-center gap-2 text-[17px]">
             <label className="flex items-center gap-2 text-muted">
               {t("entry.other")}
               <input
@@ -182,10 +182,10 @@ export function QuickEntry({
                 value={other}
                 onChange={(e) => setOther(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addOther()}
-                className="field w-20 py-1.5"
+                className="field w-20 py-1.5 text-[17px]"
               />
             </label>
-            <button type="button" className="btn btn-secondary min-h-[44px] min-w-[44px] px-3 py-2 text-sm" onClick={addOther} disabled={other === ""}>
+            <button type="button" className="btn btn-secondary min-h-[44px] min-w-[44px] px-3 py-2 text-[15px]" onClick={addOther} disabled={other === ""}>
               {t("entry.add")}
             </button>
           </div>
@@ -194,16 +194,16 @@ export function QuickEntry({
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
         {filled > 0 && (
-          <button type="button" className="btn btn-primary min-h-11 px-5" disabled={status.kind === "busy"} onClick={() => void save()}>
+          <button type="button" className="btn btn-primary min-h-11 px-5 text-[17px]" disabled={status.kind === "busy"} onClick={() => void save()}>
             {t("entry.save")}
           </button>
         )}
         {!open && !filled && (
-          <button type="button" className="text-sm text-accent underline min-h-[44px] min-w-[44px] inline-flex items-center" onClick={() => setOpen(true)}>
+          <button type="button" className="text-[17px] text-accent underline min-h-[44px] min-w-[44px] inline-flex items-center" onClick={() => setOpen(true)}>
             {t("entry.tapHint")}
           </button>
         )}
-        <span className="text-xs text-muted">
+        <span className="text-[13px] text-muted">
           {t("entry.seenAt", { time: seenLabel })} ·{" "}
           <button type="button" className="text-accent underline min-h-[44px] min-w-[44px] px-2 inline-flex items-center justify-center" onClick={() => setEditTime((v) => !v)} aria-expanded={editTime}>
             {t("entry.change")}
@@ -211,11 +211,11 @@ export function QuickEntry({
         </span>
       </div>
       {editTime && shownNow > 0 && (
-        <label className="mt-2 flex items-center gap-2 text-sm text-muted">
+        <label className="mt-2 flex items-center gap-2 text-[15px] text-muted">
           {t("entry.seenAtLabel")}
           <input
             type="time"
-            className="field w-32 py-1.5"
+            className="field w-32 py-1.5 text-[17px]"
             value={seenLabel}
             min={clock(shownNow - MAX_SEEN_AGO_MIN * MINUTE)}
             max={clock(shownNow)}
@@ -230,16 +230,16 @@ export function QuickEntry({
       )}
 
       {status.kind === "saved" && (
-        <div role="status" className="mt-3 flex items-center gap-3 rounded-lg bg-go/10 px-3 py-2 text-sm">
+        <div role="status" className="mt-3 flex items-center gap-3 rounded-lg bg-go/10 px-3 py-2 text-[17px]">
           <span className="flex-1 text-go">{t(status.pending ? "entry.savedPending" : "entry.saved")}</span>
           <button type="button" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-3 font-semibold text-led" onClick={() => void undo()}>
             {t("entry.undo")}
           </button>
         </div>
       )}
-      {status.kind === "undone" && <p className="mt-2 text-sm text-muted">{t("entry.undone")}</p>}
-      {status.kind === "limit" && <p className="mt-2 text-sm text-warn">{t("reading.limit")}</p>}
-      {status.kind === "error" && <p className="mt-2 text-sm text-bad">{t("reading.error")}</p>}
+      {status.kind === "undone" && <p className="mt-2 text-[17px] text-muted">{t("entry.undone")}</p>}
+      {status.kind === "limit" && <p className="mt-2 text-[17px] text-warn">{t("reading.limit")}</p>}
+      {status.kind === "error" && <p className="mt-2 text-[17px] text-bad">{t("reading.error")}</p>}
     </div>
   );
 }

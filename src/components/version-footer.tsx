@@ -9,7 +9,7 @@ import { useI18n } from "./i18n";
 export function VersionFooter({ build = currentBuild(), className = "" }: { build?: BuildInfo; className?: string }) {
   const { t } = useI18n();
   return (
-    <footer className={`tabular text-xs text-muted ${className}`} aria-label={t("settings.version")}>
+    <footer className={`tabular text-[13px] text-muted ${className}`} aria-label={t("settings.version")}>
       <small>{versionLabel(build)}</small>
     </footer>
   );

@@ -6,6 +6,33 @@
 import { z } from "zod";
 import { AD_FORMATS, AD_PLACEMENTS } from "../ads/formats";
 import { DIRECTION_KEY_RE, LINE_CODE_LIST, PLATFORM_CODE_RE } from "../network/data";
+import {
+  CONSENT_FREE_EVENTS,
+  FEEDBACK_CATEGORIES,
+  FIRST_PARTY_ONLY_EVENTS,
+  PAGE_TYPES,
+  TRIP_KINDS,
+  cleanRoute,
+  isConsentFree,
+  isEventName,
+  isFirstPartyOnly,
+  shouldSend,
+  type FirstPartyOnlyEventName,
+} from "./event-names";
+
+export {
+  CONSENT_FREE_EVENTS,
+  FEEDBACK_CATEGORIES,
+  FIRST_PARTY_ONLY_EVENTS,
+  PAGE_TYPES,
+  TRIP_KINDS,
+  cleanRoute,
+  isConsentFree,
+  isEventName,
+  isFirstPartyOnly,
+  shouldSend,
+  type FirstPartyOnlyEventName,
+};
 
 const slug = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,47}$/);
 const code = z.string().regex(PLATFORM_CODE_RE); // platform code e.g. EW17
@@ -14,39 +41,6 @@ const direction = z.string().regex(DIRECTION_KEY_RE);
 const confidence = z.enum(["high", "medium", "low"]);
 const platform = z.enum(["ios", "android", "desktop", "other"]);
 const hostname = z.string().regex(/^[a-z0-9.-]{1,80}$/);
-
-export const PAGE_TYPES = [
-  "landing",
-  "owner_home",
-  "station",
-  "planner",
-  "accuracy",
-  "media_kit",
-  "about",
-  "privacy",
-  "terms",
-  "submit",
-  "settings",
-  "admin",
-  "kol",
-  "sign_in",
-  "other",
-] as const;
-
-export const TRIP_KINDS = [
-  "door",
-  "lift_lobby",
-  "station_entrance",
-  "tap_in",
-  "at_platform",
-  "board",
-  "alight",
-  "tap_out",
-  "desk",
-  "arrived",
-] as const;
-
-export const FEEDBACK_CATEGORIES = ["accuracy", "planner", "design", "bug", "idea", "other"] as const;
 
 /** House-ad events (GA4 ad_impression / ad_viewable / ad_click). */
 const adEvent = z.strictObject({
@@ -201,44 +195,9 @@ export const EVENT_SCHEMAS = {
   }),
 } as const;
 
-export const FIRST_PARTY_ONLY_EVENTS = [
-  "client_error",
-  "unclean_exit",
-  "long_tasks",
-  "tap_queue",
-] as const;
-
-export type FirstPartyOnlyEventName = (typeof FIRST_PARTY_ONLY_EVENTS)[number];
-
-export function isFirstPartyOnly(name: string): name is FirstPartyOnlyEventName {
-  return (FIRST_PARTY_ONLY_EVENTS as readonly string[]).includes(name);
-}
-
-/**
- * Stored first-party even without consent, aggregate-only (no device or
- * session id: ingest.ts): the health events, plus the three tap events the
- * Trip screen is measured by (no location, no free text). Unlike the health
- * events these still reach GA4 when consent is given; never Meta.
- */
-export const CONSENT_FREE_EVENTS = [...FIRST_PARTY_ONLY_EVENTS, "trip_tap", "tap_correction", "tap_undo"] as const;
-
-export function isConsentFree(name: string) {
-  return (CONSENT_FREE_EVENTS as readonly string[]).includes(name);
-}
-
-/** Where an event may go: our own event_log, and/or GA4 / Meta (third party, consent only). */
-export function shouldSend(name: string, consent: { analytics: boolean; marketing: boolean }) {
-  const any = consent.analytics || consent.marketing;
-  return { firstParty: any || isConsentFree(name), thirdParty: any && !isFirstPartyOnly(name) };
-}
-
 export type EventName = keyof typeof EVENT_SCHEMAS;
 export type EventProps<N extends EventName> = z.infer<(typeof EVENT_SCHEMAS)[N]>;
 export const EVENT_NAMES = Object.keys(EVENT_SCHEMAS) as EventName[];
-
-export function isEventName(value: unknown): value is EventName {
-  return typeof value === "string" && value in EVENT_SCHEMAS;
-}
 
 export function validateEvent(name: unknown, props: unknown) {
   if (!isEventName(name)) return { ok: false as const, error: "unknown_event" };
@@ -277,10 +236,6 @@ export const envelopeSchema = z.strictObject({
 });
 export type Envelope = z.infer<typeof envelopeSchema>;
 
-/** Path only: never store query strings (they can carry PII). */
-export function cleanRoute(route: string) {
-  return route.split(/[?#]/)[0].slice(0, 200) || "/";
-}
 /** Referrer reduced to origin + path. */
 export function cleanReferrer(referrer: string | null | undefined) {
   if (!referrer) return null;

@@ -11,8 +11,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { DirectionTimes } from "./board/direction-times";
 import { SeenToday } from "./board/seen-today";
 import { LanguageSwitch } from "./language-switch";
+import { StationsList } from "./stations-list";
+import { PlanCard } from "./plan/planner";
 import { I18nProvider } from "./i18n";
 import type { DirectionView } from "@/lib/predict/board-view";
+import type { Plan } from "@/lib/journey/plan";
 
 const ROOT = join(process.cwd(), "src");
 function files(dir: string): string[] {
@@ -30,6 +33,62 @@ describe("type: nothing under 12px", () => {
   it("no text-[9px] / text-[10px] / text-[11px] on user-facing screens", () => {
     const offenders = userFacing.filter((p) => /text-\[(9|10|11)px\]/.test(readFileSync(p, "utf8"))).map((p) => p.slice(ROOT.length));
     expect(offenders).toEqual([]);
+  });
+
+  it("main row titles on Stations, station page and Plan use text-[17px]", () => {
+    // Stations row title
+    const stationsHtml = renderToStaticMarkup(
+      <I18nProvider locale="en">
+        <StationsList initialTab="az" />
+      </I18nProvider>,
+    );
+    expect(stationsHtml).toMatch(/<span[^>]*class="[^"]*text-\[17px\][^"]*"[^>]*>Tiong Bahru<\/span>/);
+
+    // Station page direction row title
+    const now = Date.parse("2026-11-18T02:00:00Z");
+    const view: DirectionView = {
+      state: "exact",
+      arrivals: [{ at: now + 60_000, clock: "10:01", inMin: 1, plusMinus: null }],
+      plusMinus: null,
+      headwayMin: 5,
+      unstable: false,
+      reason: { code: "reading_ago", minutes: 2 },
+    };
+    const boardHtml = renderToStaticMarkup(
+      <I18nProvider locale="en">
+        <DirectionTimes view={view} now={now} destination="Pasir Ris" />
+      </I18nProvider>,
+    );
+    expect(boardHtml).toMatch(/<span[^>]*class="[^"]*text-\[17px\][^"]*"[^>]*>Pasir Ris<\/span>/);
+
+    // Plan leg row titles
+    const plan: Plan = {
+      departAt: now,
+      arriveAt: now + 20 * 60_000,
+      best: now + 18 * 60_000,
+      worst: now + 23 * 60_000,
+      confidence: "high",
+      legs: [
+        { leg: { kind: "walk", min: 5 }, start: now, end: now + 5 * 60_000 },
+        {
+          leg: { kind: "ride", line: "EWL", from: "EW17", to: "EW16", direction: "TO_EAST", rideMin: 3, tip: "Door 3" },
+          start: now + 5 * 60_000,
+          boardAt: now + 7 * 60_000,
+          end: now + 10 * 60_000,
+          catch: "wait",
+          slackMin: 2,
+          estimate: false,
+        },
+      ],
+    };
+    const planHtml = renderToStaticMarkup(
+      <I18nProvider locale="en">
+        <PlanCard plan={plan} reminded={false} />
+      </I18nProvider>,
+    );
+    expect(planHtml).toMatch(/<ol[^>]*class="[^"]*text-\[17px\][^"]*"/);
+    expect(planHtml).toMatch(/<li[^>]*class="[^"]*text-\[17px\][^"]*"[^>]*>[\s\S]*Walk 5 min/);
+    expect(planHtml).toMatch(/<div[^>]*class="[^"]*text-\[17px\][^"]*"[^>]*>[\s\S]*EW17 → EW16/);
   });
 });
 

@@ -28,13 +28,13 @@ export default async function AccuracyPage() {
   return (
     <div className="space-y-6 pt-6">
       <h1 className="text-3xl font-bold">{t("accuracy.title")}</h1>
-      <p className="max-w-2xl text-muted">{t("acc.intro")}</p>
-      <p className="text-sm text-muted">{t("acc.total", { n: rows.length })}</p>
+      <p className="max-w-2xl text-[17px] text-muted">{t("acc.intro")}</p>
+      <p className="text-[15px] text-muted">{t("acc.total", { n: rows.length })}</p>
       {groups.map(([title, by, list]) => (
         <section key={title} className="panel p-4">
-          <h2 className="font-semibold">{t(title)}</h2>
+          <h2 className="text-[17px] font-semibold">{t(title)}</h2>
           {list.filter((r) => r.scored > 0).length === 0 ? (
-            <p className="mt-2 text-sm text-muted">{t("acc.none")}</p>
+            <p className="mt-2 text-[17px] text-muted">{t("acc.none")}</p>
           ) : (
             <ul className="mt-3 space-y-2">
               {list
@@ -42,7 +42,7 @@ export default async function AccuracyPage() {
                 .map((r) => {
                   const pct = Math.round((100 * r.hits) / r.scored);
                   return (
-                    <li key={r.key} className="text-sm">
+                    <li key={r.key} className="text-[15px]">
                       <div className="flex flex-wrap justify-between gap-2">
                         <span>{label(by, r.key)}</span>
                         <span className="tabular text-muted">

@@ -8,6 +8,9 @@
  *
  * Exits non-zero when any check fails. Read-only: only GET requests.
  */
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
 const base = (process.argv[2] || process.env.SMOKE_BASE_URL || "").replace(/\/+$/, "");
 if (!/^https?:\/\//.test(base)) {
   console.error("Usage: pnpm smoke <baseUrl>   e.g. pnpm smoke https://mrt.91208274.xyz");
@@ -201,4 +204,12 @@ const width = Math.max(...results.map((r) => r.name.length));
 for (const r of results) console.log(`${r.ok ? "✔" : "✘"} ${r.name.padEnd(width)}  ${r.detail}`);
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} checks passed against ${base}`);
-process.exit(failed.length ? 1 : 0);
+
+let tapFailed = false;
+if (process.env.SMOKE_TAP_CHECK === "1") {
+  const tapScript = fileURLToPath(new URL("./tap-check.mjs", import.meta.url));
+  const tap = spawnSync(process.execPath, [tapScript, base], { stdio: "inherit" });
+  tapFailed = tap.status !== 0;
+}
+
+process.exit(failed.length || tapFailed ? 1 : 0);

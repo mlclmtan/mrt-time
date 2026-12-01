@@ -50,7 +50,7 @@ export function UpdateBanner() {
         flush(); // send before the page goes away
         window.location.reload();
       }}
-      className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-led px-4 py-2 text-sm font-semibold text-black"
+      className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-led px-4 py-2 text-[15px] font-semibold text-black"
       aria-live="polite"
     >
       <RefreshCw size={15} aria-hidden /> {t("update.available")}
@@ -60,5 +60,5 @@ export function UpdateBanner() {
 
 /** "v1.0.0 · abc1234 · 26 Oct 16:05 SGT" in small print. */
 export function VersionTag({ className = "" }: { className?: string }) {
-  return <small className={`tabular text-xs text-muted ${className}`}>{versionLabel(currentBuild())}</small>;
+  return <small className={`tabular text-[13px] text-muted ${className}`}>{versionLabel(currentBuild())}</small>;
 }

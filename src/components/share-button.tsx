@@ -52,7 +52,7 @@ export function ShareButton({
   }
 
   return (
-    <button type="button" onClick={() => void share()} className="btn btn-secondary py-2 text-sm">
+    <button type="button" onClick={() => void share()} className="btn btn-secondary py-2 text-[15px]">
       <Share2 size={15} aria-hidden /> {copied ? t("share.copied") : t("share.cta")}
     </button>
   );

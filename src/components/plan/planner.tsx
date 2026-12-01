@@ -155,9 +155,9 @@ export function Planner({
       {checkDisruptions && <DisruptionCheck journeys={journeys.flatMap((j) => (j.lines ? [{ key: j.key, name: j.name, lines: j.lines }] : []))} />}
       <form onSubmit={submit} className="panel grid gap-3 p-4 sm:grid-cols-2" aria-busy={busy}>
         {journeys.length > 0 && (
-          <label className="text-sm text-muted sm:col-span-2">
+          <label className="text-[15px] text-muted sm:col-span-2">
             {t("plan.journey")}
-            <select className="field mt-1" value={journey} onChange={(e) => edit(setJourney)(e.target.value)}>
+            <select className="field mt-1 text-[17px]" value={journey} onChange={(e) => edit(setJourney)(e.target.value)}>
               {journeys.map((j) => (
                 <option key={j.key} value={j.key}>
                   {j.name}
@@ -176,7 +176,7 @@ export function Planner({
           </>
         )}
         <fieldset className="sm:col-span-2">
-          <legend className="text-sm text-muted">{t("plan.mode")}</legend>
+          <legend className="text-[15px] text-muted">{t("plan.mode")}</legend>
           <div className="mt-1 flex gap-2">
             {(["depart", "leave_by", "list"] as const).map((m) => (
               <button
@@ -184,36 +184,36 @@ export function Planner({
                 type="button"
                 aria-pressed={mode === m}
                 onClick={() => edit(setMode)(m)}
-                className={`flex-1 min-h-[44px] min-w-[44px] rounded-lg border px-2 py-2 text-sm ${mode === m ? "border-led bg-led text-black" : "border-line"}`}
+                className={`flex-1 min-h-[44px] min-w-[44px] rounded-lg border px-2 py-2 text-[15px] ${mode === m ? "border-led bg-led text-black" : "border-line"}`}
               >
                 {t(`plan.mode.${m}`)}
               </button>
             ))}
           </div>
         </fieldset>
-        <div className="text-sm text-muted">
+        <div className="text-[15px] text-muted">
           <label htmlFor="plan-time">
-            {t("plan.time")} <span className="text-xs">(SGT)</span>
+            {t("plan.time")} <span className="text-[13px]">(SGT)</span>
           </label>
           <span className="mt-1 flex gap-2">
-            <input id="plan-time" type="time" className="field" aria-label={t("plan.time")} value={time} onChange={(e) => edit(setTime)(e.target.value)} />
-            <button type="button" className="btn btn-secondary min-h-[44px] min-w-[44px] shrink-0 px-3 py-2 text-sm" onClick={setNowTime}>
+            <input id="plan-time" type="time" className="field text-[17px]" aria-label={t("plan.time")} value={time} onChange={(e) => edit(setTime)(e.target.value)} />
+            <button type="button" className="btn btn-secondary min-h-[44px] min-w-[44px] shrink-0 px-3 py-2 text-[15px]" onClick={setNowTime}>
               {t("plan.setNow")}
             </button>
           </span>
         </div>
         <div className="flex items-end">
-          <button className="btn btn-primary w-full" disabled={busy}>
+          <button className="btn btn-primary w-full text-[17px]" disabled={busy}>
             {busy ? t("plan.updating") : t("plan.go")}
           </button>
         </div>
       </form>
 
-      {error && <p className="text-bad">{error}</p>}
+      {error && <p className="text-[17px] text-bad">{error}</p>}
       {result && (
         <div className="space-y-3">
           {result.rain?.rainy && (
-            <p className="flex items-center gap-2 rounded-lg bg-accent/10 px-3 py-2 text-sm text-accent">
+            <p className="flex items-center gap-2 rounded-lg bg-accent/10 px-3 py-2 text-[17px] text-accent">
               <CloudRain size={16} aria-hidden /> {t("plan.rain", { area: result.rain.area, forecast: result.rain.forecast })}
               {result.shelteredAlternative && (
                 <button type="button" className="ml-auto inline-flex min-h-[44px] min-w-[44px] items-center px-2 underline" onClick={() => edit(setJourney)(result.shelteredAlternative!.key)}>
@@ -223,7 +223,7 @@ export function Planner({
             </p>
           )}
           {result.alertLines.length > 0 && (
-            <p className="rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad">
+            <p className="rounded-lg bg-bad/10 px-3 py-2 text-[17px] text-bad">
               {t("alert.title")} · {result.alertLines.join(", ")} —{" "}
               <a className="inline-flex min-h-[44px] items-center underline" href={BUS_APP_URL}>
                 {t("alert.bus")}
@@ -239,22 +239,22 @@ export function Planner({
   );
 }
 
-function PlanCard({ plan, onRemind, reminded }: { plan: Plan; onRemind?: () => void; reminded: boolean }) {
+export function PlanCard({ plan, onRemind, reminded }: { plan: Plan; onRemind?: () => void; reminded: boolean }) {
   const { t } = useI18n();
   return (
     <article className="panel rise p-4">
       <div className="flex flex-wrap items-baseline gap-x-4">
         <span className="led text-2xl font-bold">{t("plan.leave", { time: clock(plan.departAt) })}</span>
         <span className="text-lg">{t("plan.arrive", { time: clock(plan.arriveAt) })}</span>
-        <span className="text-xs text-muted">{t("plan.range", { best: clock(plan.best), worst: clock(plan.worst) })}</span>
+        <span className="text-[13px] text-muted">{t("plan.range", { best: clock(plan.best), worst: clock(plan.worst) })}</span>
       </div>
-      <ol className="mt-3 space-y-2 text-sm">
+      <ol className="mt-3 space-y-2 text-[17px]">
         {plan.legs.map((l, i) => (
           <LegRow key={i} planned={l} />
         ))}
       </ol>
       {onRemind && (
-        <button type="button" className="btn btn-secondary mt-3 py-2 text-sm" onClick={onRemind} disabled={reminded}>
+        <button type="button" className="btn btn-secondary mt-3 py-2 text-[15px]" onClick={onRemind} disabled={reminded}>
           {reminded ? t("plan.reminded") : t("plan.remind")}
         </button>
       )}
@@ -267,14 +267,14 @@ function LegRow({ planned }: { planned: PlannedLeg }) {
   const leg = planned.leg;
   if (leg.kind === "walk")
     return (
-      <li className="flex items-center gap-2 text-muted">
-        <Footprints size={14} aria-hidden /> {t("plan.walk", { n: leg.min })} {leg.label ? `· ${leg.label}` : ""}
+      <li className="flex items-center gap-2 text-[17px] text-muted">
+        <Footprints size={16} aria-hidden /> {t("plan.walk", { n: leg.min })} {leg.label ? `· ${leg.label}` : ""}
       </li>
     );
   if (leg.kind === "transfer")
     return (
-      <li className="flex items-center gap-2 text-muted">
-        <Repeat size={14} aria-hidden /> {t("plan.transfer", { n: leg.min })}
+      <li className="flex items-center gap-2 text-[17px] text-muted">
+        <Repeat size={16} aria-hidden /> {t("plan.transfer", { n: leg.min })}
       </li>
     );
   const color = LINES[leg.line as keyof typeof LINES]?.color ?? "#888";
@@ -282,18 +282,18 @@ function LegRow({ planned }: { planned: PlannedLeg }) {
     planned.catch === "wait" ? t("plan.catch.wait", { n: Math.round(planned.slackMin ?? 0) }) : planned.catch ? t(`plan.catch.${planned.catch}`) : "";
   return (
     <li>
-      <div className="flex flex-wrap items-center gap-2">
-        <TrainFront size={14} aria-hidden style={{ color }} />
+      <div className="flex flex-wrap items-center gap-2 text-[17px]">
+        <TrainFront size={16} aria-hidden style={{ color }} />
         <span className="chip text-white" style={{ background: color }}>
           {leg.line}
         </span>
         <span>{t("plan.board", { line: "", time: clock(planned.boardAt ?? planned.start) })}</span>
         <span className="text-muted">{t("plan.ride", { line: "", from: leg.from, to: leg.to, n: Math.round((planned.end - (planned.boardAt ?? planned.start)) / 60_000) })}</span>
         <span className={`chip ${planned.catch === "tight" ? "bg-bad/15 text-bad" : planned.catch === "likely" ? "bg-warn/15 text-warn" : "bg-go/15 text-go"}`}>{catchText}</span>
-        {planned.estimate && <span className="text-xs text-muted">({t("plan.estimate")})</span>}
+        {planned.estimate && <span className="text-[13px] text-muted">({t("plan.estimate")})</span>}
       </div>
       {leg.tip && (
-        <p className="mt-1 pl-6 text-xs break-words whitespace-normal text-led">
+        <p className="mt-1 pl-6 text-[17px] break-words whitespace-normal text-led">
           {t("owner.tip")}: {leg.tip}
         </p>
       )}
@@ -303,9 +303,9 @@ function LegRow({ planned }: { planned: PlannedLeg }) {
 
 function StationSelect({ label, value, onChange, stations }: { label: string; value: string; onChange: (v: string) => void; stations: StationOption[] }) {
   return (
-    <label className="text-sm text-muted">
+    <label className="text-[15px] text-muted">
       {label}
-      <select className="field mt-1" value={value} onChange={(e) => onChange(e.target.value)}>
+      <select className="field mt-1 text-[17px]" value={value} onChange={(e) => onChange(e.target.value)}>
         {stations.map((s) => (
           <option key={s.slug} value={s.slug}>
             {s.name}
@@ -318,9 +318,9 @@ function StationSelect({ label, value, onChange, stations }: { label: string; va
 
 function NumberField({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
   return (
-    <label className="text-sm text-muted">
+    <label className="text-[15px] text-muted">
       {label}
-      <input type="number" min={0} max={60} inputMode="numeric" className="field mt-1" value={value} onChange={(e) => onChange(Math.max(0, Math.min(60, Number(e.target.value) || 0)))} />
+      <input type="number" min={0} max={60} inputMode="numeric" className="field mt-1 text-[17px]" value={value} onChange={(e) => onChange(Math.max(0, Math.min(60, Number(e.target.value) || 0)))} />
     </label>
   );
 }

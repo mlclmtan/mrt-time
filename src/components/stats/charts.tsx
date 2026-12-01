@@ -26,7 +26,7 @@ export function ChartEmpty({ text }: { text: string }) {
         <line x1="1" y1="4" x2="1" y2="116" stroke="var(--line)" strokeWidth="2" />
         <line x1="1" y1="116" x2="599" y2="116" stroke="var(--line)" strokeWidth="2" />
       </svg>
-      <figcaption className="absolute inset-0 flex items-center justify-center text-sm text-muted">{text}</figcaption>
+      <figcaption className="absolute inset-0 flex items-center justify-center text-[15px] text-muted">{text}</figcaption>
     </figure>
   );
 }
@@ -50,7 +50,7 @@ function Grid({ max }: { max: number }) {
 function Legend({ series }: { series: Series[] }) {
   if (series.length < 2) return null;
   return (
-    <figcaption className="mt-1 flex gap-4 text-xs text-muted">
+    <figcaption className="mt-1 flex gap-4 text-[13px] text-muted">
       {series.map((s) => (
         <span key={s.label} className="flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: s.color }} aria-hidden />

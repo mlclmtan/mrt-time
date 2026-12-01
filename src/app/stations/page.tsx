@@ -15,7 +15,7 @@ export default async function StationsPage() {
   return (
     <div className="space-y-3 pt-3">
       <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("stations.title")}</h1>
-      <p className="hidden text-sm text-muted sm:block">{t("stations.intro", { n: STATIONS.length })}</p>
+      <p className="hidden text-[15px] text-muted sm:block">{t("stations.intro", { n: STATIONS.length })}</p>
       <ClientStations />
       {/* Plain links for crawlers and no-JS: the interactive list above renders on the client only. */}
       <noscript>

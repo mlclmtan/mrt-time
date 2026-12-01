@@ -18,20 +18,20 @@ export default async function SettingsPage() {
       <h1 className="text-3xl font-bold">{t("settings.title")}</h1>
       <VersionFooter className="-mt-3" />
       <section className="panel space-y-3 p-4">
-        <h2 className="font-semibold">{t("settings.consent")}</h2>
+        <h2 className="text-[17px] font-semibold">{t("settings.consent")}</h2>
         <ConsentSettings />
       </section>
       <section className="panel flex items-center justify-between p-4">
-        <h2 className="font-semibold">{t("lang.label")}</h2>
+        <h2 className="text-[17px] font-semibold">{t("lang.label")}</h2>
         <LanguageSwitch />
       </section>
       <section className="panel flex items-center justify-between p-4">
-        <h2 className="font-semibold">{t("feedback.title")}</h2>
-        <FeedbackLink className="btn btn-secondary min-h-[44px] min-w-[44px] px-3 py-1.5 text-sm" />
+        <h2 className="text-[17px] font-semibold">{t("feedback.title")}</h2>
+        <FeedbackLink className="btn btn-secondary min-h-[44px] min-w-[44px] px-3 py-1.5 text-[15px]" />
       </section>
       <section id="install" className="panel scroll-mt-24 space-y-1 p-4">
-        <h2 className="font-semibold">{t("settings.install")}</h2>
-        <p className="text-sm text-muted">{t("settings.installIos")}</p>
+        <h2 className="text-[17px] font-semibold">{t("settings.install")}</h2>
+        <p className="text-[17px] text-muted">{t("settings.installIos")}</p>
       </section>
       {session?.user && <OwnerSettings isOwner={session.user.role === "owner"} pushReady={pushAvailable()} vapidKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""} />}
       <MoreSection role={session?.user.role ?? null} />

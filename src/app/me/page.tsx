@@ -28,8 +28,8 @@ export default async function MePage() {
       <h1 className="text-3xl font-bold">{t("nav.me")}</h1>
       <section className="panel space-y-3 p-4">
         <div className="flex flex-wrap items-baseline gap-3">
-          <h2 className="font-semibold">{t("timeline.title", { n: today.length })}</h2>
-          <Link href={localePath(locale, "/me/stats")} className="ml-auto inline-flex min-h-[44px] items-center text-sm text-accent underline">
+          <h2 className="text-[17px] font-semibold">{t("timeline.title", { n: today.length })}</h2>
+          <Link href={localePath(locale, "/me/stats")} className="ml-auto inline-flex min-h-[44px] items-center text-[15px] text-accent underline">
             {t("stats.link")}
           </Link>
         </div>
@@ -37,22 +37,22 @@ export default async function MePage() {
       </section>
       <section className="grid gap-3 sm:grid-cols-2">
         {places.map((p) => (
-          <div key={p.id} className="panel p-4 text-sm">
+          <div key={p.id} className="panel p-4 text-[17px]">
             <div className="font-semibold">{p.label}</div>
-            <div className="text-muted">
+            <div className="text-[15px] text-muted">
               {p.station ?? ""} {p.exit ? `· ${p.exit}` : ""}
             </div>
           </div>
         ))}
       </section>
-      {journeys.length === 0 && <p className="text-muted">{t("common.none")}</p>}
+      {journeys.length === 0 && <p className="text-[17px] text-muted">{t("common.none")}</p>}
       {journeys.map((j) => (
         <form key={j.key} action={saveLegMinutes} className="panel space-y-3 p-4">
           <input type="hidden" name="key" value={j.key} />
-          <h2 className="font-semibold">
+          <h2 className="text-[17px] font-semibold">
             {j.name} {j.sheltered ? "☂︎" : ""}
           </h2>
-          <ol className="space-y-2 text-sm">
+          <ol className="space-y-2 text-[17px]">
             {j.legs.map((leg, i) => (
               <li key={i} className="flex flex-wrap items-center gap-2">
                 <span className="w-56 text-muted">
@@ -65,15 +65,15 @@ export default async function MePage() {
                   max={120}
                   step={0.5}
                   defaultValue={leg.kind === "ride" ? legRideMin(leg) : leg.min}
-                  className="field w-24"
+                  className="field w-24 text-[17px]"
                   aria-label={t("me.legMinutes", { journey: j.name, n: i + 1, unit: t("unit.min") })}
                 />
                 <span className="text-muted">{t("unit.min")}</span>
-                {leg.tip && <span className="text-xs text-led">{leg.tip}</span>}
+                {leg.tip && <span className="text-[15px] text-led">{leg.tip}</span>}
               </li>
             ))}
           </ol>
-          <button className="btn btn-primary py-2 text-sm">{t("common.save")}</button>
+          <button className="btn btn-primary py-2 text-[17px]">{t("common.save")}</button>
         </form>
       ))}
       <MoreSection role={session.user.role} />

@@ -43,14 +43,14 @@ export function ConsentBanner() {
       className="rise shrink-0 z-50 border-t border-line bg-panel/95 px-4 pt-3 pb-3 shadow-2xl backdrop-blur"
     >
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="min-w-0 flex-[1_1_16rem] text-xs leading-snug text-muted">
+        <p className="min-w-0 flex-[1_1_16rem] text-[13px] leading-snug text-muted">
           <strong id="consent-title" className="mr-1 text-ink">
             {t("consent.title")}
           </strong>
           {t("consent.body")}
         </p>
         {custom && (
-          <div className="flex flex-wrap gap-4 text-sm">
+          <div className="flex flex-wrap gap-4 text-[15px]">
             <label className="flex min-h-[44px] items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -98,7 +98,7 @@ export function ConsentSettings() {
   const { consent, setConsent } = useAnalytics();
   const { t } = useI18n();
   return (
-    <div className="space-y-1 text-base">
+    <div className="space-y-1 text-[17px]">
       <label className="flex min-h-[44px] items-center gap-3 cursor-pointer py-1">
         <input
           type="checkbox"

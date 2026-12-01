@@ -1,5 +1,6 @@
 /** Map first-party events to GA4 params (custom dimensions) and Meta events. */
-import { isFirstPartyOnly, type EventName } from "./events";
+import type { EventName } from "./events";
+import { isFirstPartyOnly } from "./event-names";
 
 export type UserType = "owner" | "analyst" | "visitor";
 export type EventContext = {

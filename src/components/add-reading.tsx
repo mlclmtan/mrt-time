@@ -46,7 +46,7 @@ export function AddReading({ defaultStation, defaultDirection }: { defaultStatio
     <div className="space-y-4">
       {/* 1 · Station */}
       <section className="panel p-4">
-        <h2 className="text-sm font-semibold text-muted">{t("add.station")}</h2>
+        <h2 className="text-[15px] font-semibold text-muted">{t("add.station")}</h2>
         <div className="mt-2">
           <GeoSuggest
             surface="add"
@@ -62,8 +62,8 @@ export function AddReading({ defaultStation, defaultDirection }: { defaultStatio
         {station && !picking ? (
           <div className="mt-2 flex items-center gap-3">
             <span className="text-2xl font-bold">{station.name[locale]}</span>
-            <span className="text-sm text-muted">{locale === "en" ? station.name["zh-Hant"] : station.name.en}</span>
-            <button type="button" className="ml-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-sm text-accent underline" onClick={() => setPicking(true)}>
+            <span className="text-[15px] text-muted">{locale === "en" ? station.name["zh-Hant"] : station.name.en}</span>
+            <button type="button" className="ml-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-[15px] text-accent underline" onClick={() => setPicking(true)}>
               {t("add.changeStation")}
             </button>
           </div>
@@ -71,7 +71,7 @@ export function AddReading({ defaultStation, defaultDirection }: { defaultStatio
           <div className="mt-2 space-y-2">
             <input
               type="search"
-              className="field"
+              className="field text-[17px]"
               placeholder={t("add.search")}
               aria-label={t("add.search")}
               value={query}
@@ -90,8 +90,8 @@ export function AddReading({ defaultStation, defaultDirection }: { defaultStatio
                       setQuery("");
                     }}
                   >
-                    <span className="font-semibold">{s.name.en}</span>
-                    <span className="text-xs opacity-80">{s.name["zh-Hant"]}</span>
+                    <span className="text-[17px] font-semibold">{s.name.en}</span>
+                    <span className="text-[13px] opacity-80">{s.name["zh-Hant"]}</span>
                   </button>
                 </li>
               ))}
@@ -103,7 +103,7 @@ export function AddReading({ defaultStation, defaultDirection }: { defaultStatio
       {/* 2 · Which way */}
       {station && !picking && (
         <section className="panel p-4">
-          <h2 className="text-sm font-semibold text-muted">{t("add.direction")}</h2>
+          <h2 className="text-[15px] font-semibold text-muted">{t("add.direction")}</h2>
           <div className="mt-2 grid grid-cols-2 gap-2">
             {choices.map((c) => {
               const on = picked === c;
@@ -122,7 +122,7 @@ export function AddReading({ defaultStation, defaultDirection }: { defaultStatio
                   )}
                   <span className="text-lg leading-tight font-bold">{c.board[locale]}</span>
                   {c.alsoBoard.length > 0 && (
-                    <span className="text-xs opacity-80">{t("add.alsoEnds", { names: c.alsoBoard.map((b) => b[locale]).join(", ") })}</span>
+                    <span className="text-[13px] opacity-80">{t("add.alsoEnds", { names: c.alsoBoard.map((b) => b[locale]).join(", ") })}</span>
                   )}
                 </button>
               );
@@ -134,7 +134,7 @@ export function AddReading({ defaultStation, defaultDirection }: { defaultStatio
       {/* 3 · The minutes */}
       {picked && (
         <section className="panel p-4">
-          <h2 className="text-sm font-semibold text-muted">{t("add.minutes")}</h2>
+          <h2 className="text-[15px] font-semibold text-muted">{t("add.minutes")}</h2>
           <QuickEntry
             key={`${picked.station}-${picked.direction}`}
             station={picked.station}
@@ -148,7 +148,7 @@ export function AddReading({ defaultStation, defaultDirection }: { defaultStatio
             }}
           />
           {savedTo && (
-            <Link href={href(`/station/${savedTo}`)} className="mt-2 inline-flex min-h-[44px] items-center text-sm font-semibold text-accent underline">
+            <Link href={href(`/station/${savedTo}`)} className="mt-2 inline-flex min-h-[44px] items-center text-[17px] font-semibold text-accent underline">
               {t("add.seeTimes")}
             </Link>
           )}

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import { FEEDBACK_CATEGORIES } from "@/lib/analytics/events";
+import { FEEDBACK_CATEGORIES } from "@/lib/analytics/event-names";
 import { useAnalytics } from "../analytics/analytics-provider";
 import { useI18n } from "../i18n";
 
@@ -56,7 +56,7 @@ export function FeedbackWidget({ startOpen = false }: { startOpen?: boolean } = 
         <div role="dialog" aria-labelledby="fb-title" className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-3 sm:items-center">
           <form onSubmit={submit} className="panel rise w-full max-w-md space-y-3 p-4">
             <div className="flex items-center">
-              <h2 id="fb-title" className="font-semibold">
+              <h2 id="fb-title" className="text-[17px] font-semibold">
                 {t("feedback.title")}
               </h2>
               <button type="button" className="ml-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-muted hover:text-ink" onClick={() => setOpen(false)} aria-label={t("common.cancel")}>
@@ -64,11 +64,11 @@ export function FeedbackWidget({ startOpen = false }: { startOpen?: boolean } = 
               </button>
             </div>
             {state === "done" ? (
-              <p className="text-go">{t("feedback.thanks")}</p>
+              <p className="text-[17px] text-go">{t("feedback.thanks")}</p>
             ) : (
               <>
                 <fieldset>
-                  <legend className="text-sm text-muted">{t("feedback.rating")}</legend>
+                  <legend className="text-[15px] text-muted">{t("feedback.rating")}</legend>
                   <div className="mt-1 flex gap-2">
                     {[1, 2, 3, 4, 5].map((n) => (
                       <button
@@ -76,16 +76,16 @@ export function FeedbackWidget({ startOpen = false }: { startOpen?: boolean } = 
                         type="button"
                         aria-pressed={rating === n}
                         onClick={() => setRating(n)}
-                        className={`flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border ${rating >= n ? "border-led bg-led text-black" : "border-line"}`}
+                        className={`flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border text-[17px] ${rating >= n ? "border-led bg-led text-black" : "border-line"}`}
                       >
                         {n}
                       </button>
                     ))}
                   </div>
                 </fieldset>
-                <label className="block text-sm text-muted">
+                <label className="block text-[15px] text-muted">
                   {t("feedback.category")}
-                  <select className="field mt-1" value={category} onChange={(e) => setCategory(e.target.value as typeof category)}>
+                  <select className="field mt-1 text-[17px]" value={category} onChange={(e) => setCategory(e.target.value as typeof category)}>
                     {FEEDBACK_CATEGORIES.map((c) => (
                       <option key={c} value={c}>
                         {t(`feedback.cat.${c}`)}
@@ -93,11 +93,11 @@ export function FeedbackWidget({ startOpen = false }: { startOpen?: boolean } = 
                     ))}
                   </select>
                 </label>
-                <label className="block text-sm text-muted">
+                <label className="block text-[15px] text-muted">
                   {t("feedback.text")}
-                  <textarea className="field mt-1" rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} data-clarity-mask="True" />
+                  <textarea className="field mt-1 text-[17px]" rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} data-clarity-mask="True" />
                 </label>
-                <button className="btn btn-primary w-full" disabled={!rating || state === "sending"}>
+                <button className="btn btn-primary w-full text-[17px]" disabled={!rating || state === "sending"}>
                   {t("feedback.send")}
                 </button>
               </>

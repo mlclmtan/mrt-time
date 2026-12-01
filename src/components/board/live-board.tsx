@@ -228,7 +228,7 @@ export function LiveBoard({
     [orderedPlatforms, slug, userSelected, expandedPlatforms],
   );
 
-  if (!board) return <p className="text-muted">{t("board.loading")}</p>;
+  if (!board) return <p className="text-[17px] text-muted">{t("board.loading")}</p>;
   const effectiveNow = now || board.now;
   const selectedView = selectedEntry
     ? computeDirectionView(selectedEntry.platform, selectedEntry.direction, effectiveNow, mine).view
@@ -240,17 +240,17 @@ export function LiveBoard({
   return (
     <section aria-label={t("board.title")} className="space-y-3">
       {revalidating && (
-        <p className="text-xs font-medium text-muted animate-pulse">
+        <p className="text-[13px] font-medium text-muted animate-pulse">
           {t("snap.updating")}
         </p>
       )}
       {!revalidating && snapshotSavedAt && ageLabel(snapshotSavedAt, now, locale) && (
-        <p role="status" className="rounded-lg bg-warn/15 px-3 py-2 text-sm text-warn">
+        <p role="status" className="rounded-lg bg-warn/15 px-3 py-2 text-[15px] text-warn">
           {ageLabel(snapshotSavedAt, now, locale)}
         </p>
       )}
       {offlineAt && !snapshotSavedAt && (
-        <p role="status" className="rounded-lg bg-warn/15 px-3 py-2 text-sm text-warn">
+        <p role="status" className="rounded-lg bg-warn/15 px-3 py-2 text-[15px] text-warn">
           {t("board.offline", { time: clock(offlineAt) })}
         </p>
       )}
@@ -276,7 +276,7 @@ export function LiveBoard({
           />
         );
       })}
-      <div className="flex items-center gap-3 text-xs text-muted">
+      <div className="flex items-center gap-3 text-[13px] text-muted">
         <p>
           {t("board.updated", { time: clock(board.now) })}
           {revalidating ? ` · ${t("snap.updating")}` : ""}
@@ -285,7 +285,7 @@ export function LiveBoard({
           type="button"
           onClick={() => void refresh()}
           disabled={refreshing}
-          className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-line px-3.5 font-semibold disabled:opacity-60"
+          className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-line px-3.5 text-[15px] font-semibold disabled:opacity-60"
         >
           <RefreshCw size={12} aria-hidden className={refreshing ? "animate-spin" : undefined} /> {t("board.refresh")}
         </button>
@@ -320,7 +320,7 @@ function AlertBanner({ alerts, lines }: { alerts: LineAlerts; lines: string[] })
     for (const line of lines) track("alert_view", { line: line as LineCode, status: alerts.status });
   }, [alerts.status, lines, track]);
   return (
-    <div role="alert" className="rounded-xl border border-bad/40 bg-bad/10 p-3 text-sm">
+    <div role="alert" className="rounded-xl border border-bad/40 bg-bad/10 p-3 text-[17px]">
       <p className="flex items-center gap-2 font-semibold text-bad">
         <AlertTriangle size={16} aria-hidden /> {t("alert.title")} · {lines.join(", ")}
       </p>
@@ -378,7 +378,7 @@ function PlatformCard({
           <span className="chip text-white text-xs font-semibold" style={{ background: platform.color }}>
             {platform.code}
           </span>
-          <span className="text-sm font-semibold">
+          <span className="text-[17px] font-semibold">
             {t("station.line.tapToExpand", { line: platform.lineName[locale] })}
           </span>
         </span>
@@ -394,7 +394,7 @@ function PlatformCard({
           <span className="chip text-white" style={{ background: platform.color }}>
             {platform.code}
           </span>
-          <span className="text-sm font-semibold">{platform.lineName[locale]}</span>
+          <span className="text-[17px] font-semibold">{platform.lineName[locale]}</span>
           {crowd && crowd !== "NA" && (
             <span className={`chip ml-2 ${crowd === "h" ? "bg-bad/15 text-bad" : crowd === "m" ? "bg-warn/15 text-warn" : "bg-go/15 text-go"}`}>
               <Users size={12} aria-hidden /> {t(`crowd.${crowd}`)}
@@ -405,7 +405,7 @@ function PlatformCard({
           <button
             type="button"
             onClick={() => onToggleExpand(false)}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center text-xs text-muted hover:text-foreground active:scale-95"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center text-[13px] text-muted hover:text-foreground active:scale-95"
             aria-label={t("station.line.tapToCollapse", { line: platform.lineName[locale] })}
           >
             <ChevronUp size={18} aria-hidden />
@@ -480,15 +480,15 @@ function DirectionRow({
     >
       <DirectionTimes view={view} now={now} destination={destination} badge={selectedBadge} />
       {view.state === "exact" && (
-        <div className="mt-1.5 flex flex-wrap gap-2 text-xs">
+        <div className="mt-1.5 flex flex-wrap gap-2 text-[13px]">
           {voted ? (
-            <span className="text-go">{t("board.thanks")}</span>
+            <span className="text-[15px] text-go">{t("board.thanks")}</span>
           ) : (
             (["accurate", "early", "late"] as const).map((v) => (
               <button
                 key={v}
                 type="button"
-                className="min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center rounded-full border border-line text-sm text-muted hover:text-foreground active:scale-95"
+                className="min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center rounded-full border border-line text-[15px] text-muted hover:text-foreground active:scale-95"
                 onClick={(e) =>
                   handleVoteClick(e, () => {
                     track("prediction_feedback", { station: platform.code, line: platform.line, direction: direction.key, verdict: v });

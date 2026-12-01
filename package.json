@@ -1,6 +1,6 @@
 {
   "name": "mrt-time",
-  "version": "3.5.1",
+  "version": "3.6.0",
   "private": true,
   "description": "MRT Time — Singapore MRT arrival predictions from timed platform-board readings, door-to-door commute planner and analytics practice product.",
   "scripts": {
@@ -12,6 +12,7 @@
     "test": "vitest run",
     "verify:clean": "bash scripts/verify-clean.sh",
     "smoke": "node scripts/smoke.mjs",
+    "tap-check": "node scripts/tap-check.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx scripts/seed.ts",

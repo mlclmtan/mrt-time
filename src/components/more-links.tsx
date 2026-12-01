@@ -23,13 +23,13 @@ export async function MoreSection({ role }: { role: Role | null }) {
       {!role && (
         <Link
           href={href("/sign-in")}
-          className="btn btn-primary flex min-h-[48px] w-full items-center justify-center text-base font-semibold"
+          className="btn btn-primary flex min-h-[48px] w-full items-center justify-center text-[17px] font-semibold"
         >
           {t("nav.signIn")}
         </Link>
       )}
-      <h2 className="font-semibold">{t("more.title")}</h2>
-      <div className="flex flex-col divide-y divide-line text-sm">
+      <h2 className="text-[17px] font-semibold">{t("more.title")}</h2>
+      <div className="flex flex-col divide-y divide-line text-[17px]">
         {links.map((link) => (
           <Link
             key={link.href}

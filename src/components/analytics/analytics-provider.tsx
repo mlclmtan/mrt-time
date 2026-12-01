@@ -2,7 +2,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { onCLS, onINP, onLCP, onTTFB, type Metric } from "web-vitals";
-import { shouldSend, validateEvent, type EventName, type EventProps } from "@/lib/analytics/events";
+import type { EventName, EventProps } from "@/lib/analytics/events";
+import { shouldSend, validateClientEvent } from "@/lib/analytics/event-names";
 import { consentModeSignals, type Consent } from "@/lib/analytics/consent";
 import { GA4_DIMENSIONS, ga4Params, metaEventFor, privacyProps, type UserType } from "@/lib/analytics/mapping";
 import { tagIdsFromEnv } from "@/lib/analytics/scripts";
@@ -84,7 +85,7 @@ export function AnalyticsProvider({
     (name, props) => {
       const c = consentRef.current;
       // Visitors: no station on boarded / got off / GPS events (never station + device together).
-      const checked = validateEvent(name, privacyProps(name, props as Record<string, unknown>, userType) as EventProps<typeof name>);
+      const checked = validateClientEvent(name, privacyProps(name, props as Record<string, unknown>, userType) as EventProps<typeof name>);
       if (!checked.ok) return;
       // No consent: only health + tap events, aggregate-only (the proxy counts anonymous page hits server-side).
       const allowed = shouldSend(name, c);

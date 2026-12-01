@@ -4,7 +4,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { deriveSegments, segmentTotals } from "@/lib/journey/timeline";
 import { getDirection, getPlatform, LINES, stationForCode } from "@/lib/network";
 import { NOW_CHOICE, resolveTime, type TimeChoice } from "@/lib/sightings/client";
-import { TRIP_KINDS } from "@/lib/analytics/events";
+import { TRIP_KINDS } from "@/lib/analytics/event-names";
 import { randomId } from "@/lib/analytics/client";
 import { clock } from "@/lib/format";
 import { nowMs } from "@/lib/time";
@@ -91,10 +91,10 @@ export function TripTimeline({ events, onChanged }: { events: TimelineItem[]; on
   return (
     <div className="space-y-3" data-clarity-mask="True">
       {sorted.length === 0 ? (
-        <p className="text-sm text-muted">{t("timeline.empty")}</p>
+        <p className="text-[17px] text-muted">{t("timeline.empty")}</p>
       ) : (
         <>
-          <p className="text-xs text-muted">
+          <p className="text-[13px] text-muted">
             {t("timeline.totals", { walk: totals.walk, wait: totals.wait, ride: totals.ride, change: totals.change })}
           </p>
           <ol className="space-y-1">
@@ -106,11 +106,11 @@ export function TripTimeline({ events, onChanged }: { events: TimelineItem[]; on
               return (
                 <li key={e.id}>
                   {seg && (
-                    <div className="ml-14 border-l border-dashed border-line py-1 pl-3 text-xs text-muted">
+                    <div className="ml-14 border-l border-dashed border-line py-1 pl-3 text-[13px] text-muted">
                       {t(`timeline.seg.${seg.kind}` as DictKey, { n: seg.minutes })}
                     </div>
                   )}
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <div className="flex flex-wrap items-center gap-2 text-[17px]">
                     <span className="led tabular w-12">{clock(e.at)}</span>
                     <span className="font-semibold">{t(kindLabel(e.kind))}</span>
                     {platform && (
@@ -133,7 +133,7 @@ export function TripTimeline({ events, onChanged }: { events: TimelineItem[]; on
                         <Pencil size={14} aria-hidden />
                       </button>
                       {confirmDelete === e.id ? (
-                        <button type="button" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-xs font-semibold text-bad" disabled={busy} onClick={() => void remove(e)}>
+                        <button type="button" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-[13px] font-semibold text-bad" disabled={busy} onClick={() => void remove(e)}>
                           {t("timeline.confirmDelete")}
                         </button>
                       ) : (
@@ -147,10 +147,10 @@ export function TripTimeline({ events, onChanged }: { events: TimelineItem[]; on
                     <div className="mt-2 ml-14 space-y-2">
                       <TimeChips value={editTime} onChange={setEditTime} now={now} />
                       <div className="flex gap-2">
-                        <button type="button" className="btn btn-primary min-h-[44px] min-w-[44px] px-3 py-2 text-sm" disabled={busy} onClick={() => void saveTime(e)}>
+                        <button type="button" className="btn btn-primary min-h-[44px] min-w-[44px] px-3 py-2 text-[15px]" disabled={busy} onClick={() => void saveTime(e)}>
                           {t("common.save")}
                         </button>
-                        <button type="button" className="btn btn-secondary min-h-[44px] min-w-[44px] px-3 py-2 text-sm" onClick={() => setEditing(null)}>
+                        <button type="button" className="btn btn-secondary min-h-[44px] min-w-[44px] px-3 py-2 text-[15px]" onClick={() => setEditing(null)}>
                           {t("timeline.cancel")}
                         </button>
                       </div>
@@ -162,12 +162,12 @@ export function TripTimeline({ events, onChanged }: { events: TimelineItem[]; on
           </ol>
         </>
       )}
-      {error && <p className="text-sm text-bad">{t("reading.error")}</p>}
+      {error && <p className="text-[17px] text-bad">{t("reading.error")}</p>}
       {adding ? (
         <div className="space-y-3 rounded-lg border border-line p-3">
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-[15px]">
             {t("timeline.what")}
-            <select className="field w-auto" value={addKind} onChange={(e) => setAddKind(e.target.value as TripKind)}>
+            <select className="field w-auto text-[17px]" value={addKind} onChange={(e) => setAddKind(e.target.value as TripKind)}>
               {TRIP_KINDS.map((k) => (
                 <option key={k} value={k}>
                   {t(kindLabel(k))}
@@ -178,16 +178,16 @@ export function TripTimeline({ events, onChanged }: { events: TimelineItem[]; on
           {NEEDS_PLATFORM.has(addKind) && <PlatformPicker value={addPlatform} onChange={setAddPlatform} surface="home" />}
           <TimeChips value={addTime} onChange={setAddTime} now={now} />
           <div className="flex gap-2">
-            <button type="button" className="btn btn-primary min-h-[44px] min-w-[44px] px-3 py-2 text-sm" disabled={busy} onClick={() => void add()}>
+            <button type="button" className="btn btn-primary min-h-[44px] min-w-[44px] px-3 py-2 text-[15px]" disabled={busy} onClick={() => void add()}>
               {t("timeline.addSave")}
             </button>
-            <button type="button" className="btn btn-secondary min-h-[44px] min-w-[44px] px-3 py-2 text-sm" onClick={() => setAdding(false)}>
+            <button type="button" className="btn btn-secondary min-h-[44px] min-w-[44px] px-3 py-2 text-[15px]" onClick={() => setAdding(false)}>
               {t("timeline.cancel")}
             </button>
           </div>
         </div>
       ) : (
-        <button type="button" className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1 text-sm text-accent underline" onClick={() => setAdding(true)}>
+        <button type="button" className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1 text-[15px] text-accent underline" onClick={() => setAdding(true)}>
           <Plus size={14} aria-hidden /> {t("timeline.addMissed")}
         </button>
       )}

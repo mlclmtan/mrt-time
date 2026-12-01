@@ -40,10 +40,10 @@ export default function ErrorBoundary({
         <h2 className="text-xl font-bold text-ink">
           Something went wrong / 出了點問題
         </h2>
-        <p className="text-sm text-muted">
+        <p className="text-[17px] text-muted">
           An unexpected error occurred. You can retry or head back to Home.
         </p>
-        <p className="text-sm text-muted">
+        <p className="text-[17px] text-muted">
           發生非預期的錯誤。你可以點擊重試，或返回首頁。
         </p>
 
@@ -51,13 +51,13 @@ export default function ErrorBoundary({
           <button
             type="button"
             onClick={() => reset()}
-            className="btn btn-primary flex min-h-[48px] flex-1 items-center justify-center px-4 py-3 text-base font-semibold active:scale-95 cursor-pointer"
+            className="btn btn-primary flex min-h-[48px] flex-1 items-center justify-center px-4 py-3 text-[17px] font-semibold active:scale-95 cursor-pointer"
           >
             Try again / 再試一次
           </button>
           <Link
             href="/"
-            className="btn btn-secondary flex min-h-[48px] flex-1 items-center justify-center px-4 py-3 text-base font-semibold active:scale-95 text-center cursor-pointer"
+            className="btn btn-secondary flex min-h-[48px] flex-1 items-center justify-center px-4 py-3 text-[17px] font-semibold active:scale-95 text-center cursor-pointer"
           >
             Go to Home / 回首頁
           </Link>

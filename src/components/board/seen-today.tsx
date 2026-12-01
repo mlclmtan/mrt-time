@@ -14,7 +14,7 @@ export function SeenToday({ trains }: { trains: SeenTrain[] }) {
   const { t, locale } = useI18n();
   if (!trains?.length) return null;
   return (
-    <details className="mt-0.5 text-sm">
+    <details className="mt-0.5 text-[15px]">
       {/* 44px tall tap target (20px line + 24px padding). */}
       <summary className="cursor-pointer py-3 leading-5 min-h-[44px] text-muted">{t("seen.title", { n: trains.length })}</summary>
       <ul className="mt-2 space-y-1">

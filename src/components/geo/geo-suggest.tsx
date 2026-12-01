@@ -84,12 +84,12 @@ export function GeoSuggest({ surface, current, onPick }: { surface: Surface; cur
   if (geo.state === "unavailable" || hidden) return null;
   if (suggest)
     return (
-      <div className="flex flex-wrap items-center gap-2 text-sm" data-geo-suggest={suggest.slug}>
-        <MapPin size={14} aria-hidden className="text-led" />
+      <div className="flex flex-wrap items-center gap-2 text-[17px]" data-geo-suggest={suggest.slug}>
+        <MapPin size={16} aria-hidden className="text-led" />
         <span>{t("geo.youreAt", { station: suggest.name[locale] })}</span>
         <button
           type="button"
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-led px-3 py-1 font-semibold text-led"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-led px-3 py-1 text-[15px] font-semibold text-led"
           onClick={() => {
             track("geo_suggest_accepted", { station: suggest.slug, surface });
             onPick(suggest.slug);
@@ -99,29 +99,29 @@ export function GeoSuggest({ surface, current, onPick }: { surface: Surface; cur
           {t("geo.yes")}
         </button>
         <button type="button" aria-label={t("geo.dismiss")} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-muted hover:text-ink" onClick={() => setHidden(true)}>
-          <X size={14} aria-hidden />
+          <X size={16} aria-hidden />
         </button>
       </div>
     );
-  if (geo.state === "locating") return <p className="text-xs text-muted">{t("geo.locating")}</p>;
-  if (geo.state === "denied") return <p className="text-xs text-muted">{t("geo.denied")}</p>;
-  if (geo.state === "far") return <p className="text-xs text-muted">{t("geo.far")}</p>;
+  if (geo.state === "locating") return <p className="text-[13px] text-muted">{t("geo.locating")}</p>;
+  if (geo.state === "denied") return <p className="text-[13px] text-muted">{t("geo.denied")}</p>;
+  if (geo.state === "far") return <p className="text-[13px] text-muted">{t("geo.far")}</p>;
   if (geo.state === "ok") return null;
   return explain ? (
-    <div className="rounded-lg border border-line p-3 text-sm">
+    <div className="rounded-lg border border-line p-3 text-[17px]">
       <p>{t("geo.explain")}</p>
       <div className="mt-2 flex gap-2">
-        <button type="button" className="btn btn-primary min-h-[44px] min-w-[44px] px-3 py-2 text-sm" onClick={() => { setExplain(false); geo.allow(); }}>
+        <button type="button" className="btn btn-primary min-h-[44px] min-w-[44px] px-3 py-2 text-[15px]" onClick={() => { setExplain(false); geo.allow(); }}>
           {t("geo.allow")}
         </button>
-        <button type="button" className="btn btn-secondary min-h-[44px] min-w-[44px] px-3 py-2 text-sm" onClick={() => { setExplain(false); geo.decline(); }}>
+        <button type="button" className="btn btn-secondary min-h-[44px] min-w-[44px] px-3 py-2 text-[15px]" onClick={() => { setExplain(false); geo.decline(); }}>
           {t("geo.notNow")}
         </button>
       </div>
     </div>
   ) : (
-    <button type="button" className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1 text-sm text-accent underline" onClick={() => setExplain(true)}>
-      <MapPin size={14} aria-hidden /> {t("geo.find")}
+    <button type="button" className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1 text-[15px] text-accent underline" onClick={() => setExplain(true)}>
+      <MapPin size={16} aria-hidden /> {t("geo.find")}
     </button>
   );
 }

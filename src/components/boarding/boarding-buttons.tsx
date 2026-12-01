@@ -183,9 +183,9 @@ export function BoardingButtons({
   const statusBanner = (
     <>
       {status.kind === "saved" && (
-        <div role="status" className="space-y-1.5 rounded-lg bg-go/10 px-3 py-2 text-xs">
+        <div role="status" className="space-y-1.5 rounded-lg bg-go/10 px-3 py-2 text-[13px]">
           <div className="flex items-center justify-between gap-3">
-            <span className="flex-1 font-semibold text-go">
+            <span className="flex-1 text-[15px] font-semibold text-go">
               {status.pending
                 ? t("boarding.savedPending", {
                     time: clockSeconds(status.at),
@@ -197,20 +197,20 @@ export function BoardingButtons({
             </span>
             <button
               type="button"
-              className="min-h-[44px] min-w-[44px] px-3 font-semibold text-led hover:text-led/80 active:scale-95 flex items-center justify-center"
+              className="min-h-[44px] min-w-[44px] px-3 text-[15px] font-semibold text-led hover:text-led/80 active:scale-95 flex items-center justify-center"
               onClick={() => void undo()}
             >
               {t("entry.undo")}
             </button>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/40 pt-1.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/40 pt-1.5 text-[13px]">
             <span className="text-muted">{t("trip.action.wrongTime")}</span>
             <div className="flex items-center gap-2">
               {FIX_MINUTES.map((m) => (
                 <button
                   key={m}
                   type="button"
-                  className="min-h-[44px] min-w-[44px] px-2.5 py-1 rounded-lg border border-line bg-panel-2 font-semibold text-xs tabular flex items-center justify-center active:scale-95"
+                  className="min-h-[44px] min-w-[44px] px-2.5 py-1 rounded-lg border border-line bg-panel-2 font-semibold text-[13px] tabular flex items-center justify-center active:scale-95"
                   onClick={() => void fixTime(m)}
                 >
                   {t("time.minus", { n: m })}
@@ -220,10 +220,10 @@ export function BoardingButtons({
           </div>
         </div>
       )}
-      {status.kind === "queued" && <p className="text-xs text-warn">{t("queue.saved", { time: clock(status.at) })}</p>}
-      {status.kind === "undone" && <p className="text-xs text-muted">{t("entry.undone")}</p>}
-      {status.kind === "limit" && <p className="text-xs text-warn">{t("reading.limit")}</p>}
-      {status.kind === "error" && <p className="text-xs text-bad">{t("reading.error")}</p>}
+      {status.kind === "queued" && <p className="text-[13px] text-warn">{t("queue.saved", { time: clock(status.at) })}</p>}
+      {status.kind === "undone" && <p className="text-[13px] text-muted">{t("entry.undone")}</p>}
+      {status.kind === "limit" && <p className="text-[13px] text-warn">{t("reading.limit")}</p>}
+      {status.kind === "error" && <p className="text-[13px] text-bad">{t("reading.error")}</p>}
     </>
   );
 
@@ -298,7 +298,7 @@ export function BoardingButtons({
             <button
               type="button"
               onClick={() => setScreenOpen(false)}
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center px-3 text-xs text-muted hover:text-ink active:scale-95"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center px-3 text-[15px] text-muted hover:text-ink active:scale-95"
             >
               {t("common.cancel")}
             </button>

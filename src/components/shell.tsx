@@ -23,7 +23,7 @@ export function SiteHeaderView({
       <UpdateBanner />
       {/* 44px targets with 4px padding: the bar is no taller than before (was 36px + 12px padding). */}
       <div className="flex items-center justify-between gap-3 py-1 landscape:py-0">
-        <Link href={href("/")} className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 font-bold tracking-tight">
+        <Link href={href("/")} className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 text-[17px] font-bold tracking-tight">
           <BrandMark />
           <span>{t("app.name")}</span>
         </Link>
@@ -31,7 +31,7 @@ export function SiteHeaderView({
           {!signedIn && (
             <Link
               href={href("/sign-in")}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-led px-4 text-sm font-semibold text-[#0f1316] active:scale-95"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-led px-4 text-[15px] font-semibold text-[#0f1316] active:scale-95"
             >
               {t("nav.signIn")}
             </Link>
@@ -49,12 +49,12 @@ export async function SiteHeader({ signedIn = false }: { signedIn?: boolean } = 
 }
 
 const FOOTER_LINK_CLASS =
-  "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-line px-3.5 text-xs text-muted transition-colors hover:border-muted hover:text-ink";
+  "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-line px-3.5 text-[13px] text-muted transition-colors hover:border-muted hover:text-ink";
 
 export function SiteFooterView({ locale = "en", t = makeT(locale) }: { locale?: Locale; t?: T } = {}) {
   const href = (p: string) => localePath(locale, p);
   return (
-    <footer className="site-footer safe-bottom border-t border-line py-6 text-xs text-muted">
+    <footer className="site-footer safe-bottom border-t border-line py-6 text-[13px] text-muted">
       <div className="flex flex-wrap gap-2">
         <Link href={href("/about")} className={FOOTER_LINK_CLASS}>
           {t("nav.about")}

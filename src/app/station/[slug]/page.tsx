@@ -67,7 +67,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         <p className="text-[13px] text-muted">
           {t("station.subtitle")}
         </p>
-        <p className="text-xs text-muted">
+        <p className="text-[13px] text-muted">
           {t("station.lines")}: {[...new Set(station.codes.map((c) => LINES[PLATFORMS[c].line].name[locale]))].join(" · ")}
         </p>
       </header>
@@ -78,8 +78,8 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
       <section className="grid gap-4 sm:grid-cols-2">
         {station.exits?.length ? (
         <div className="panel p-4">
-          <h2 className="font-semibold">{t("station.exits")}</h2>
-          <ul className="mt-2 list-disc pl-5 text-sm text-muted">
+          <h2 className="text-[17px] font-semibold">{t("station.exits")}</h2>
+          <ul className="mt-2 list-disc pl-5 text-[17px] text-muted">
             {station.exits.map((e) => (
               <li key={e.en}>{e[locale]}</li>
             ))}
@@ -88,8 +88,8 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         ) : null}
         {station.nearby?.length ? (
         <div className="panel p-4">
-          <h2 className="font-semibold">{t("station.nearby")}</h2>
-          <ul className="mt-2 list-disc pl-5 text-sm text-muted">
+          <h2 className="text-[17px] font-semibold">{t("station.nearby")}</h2>
+          <ul className="mt-2 list-disc pl-5 text-[17px] text-muted">
             {station.nearby.map((e) => (
               <li key={e.en}>{e[locale]}</li>
             ))}
@@ -105,16 +105,16 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         </section>
       )}
       <section className="panel space-y-0 p-4">
-        <h2 className="mb-1 font-semibold">{t("station.faq")}</h2>
+        <h2 className="mb-1 text-[17px] font-semibold">{t("station.faq")}</h2>
         {(["1", "2", "3"] as const).map((n) => (
-          <details key={n} className="text-sm">
+          <details key={n} className="text-[17px]">
             <summary className="cursor-pointer py-3 leading-5 font-medium">{t(`station.faq.q${n}`, { station: name })}</summary>
             <p className="mt-1 text-muted">{t(`station.faq.a${n}`, { station: name })}</p>
           </details>
         ))}
       </section>
-      <nav className="text-sm">
-        <h2 className="mb-2 font-semibold">{t("stations.nearby")}</h2>
+      <nav className="text-[15px]">
+        <h2 className="mb-2 text-[17px] font-semibold">{t("stations.nearby")}</h2>
         <ul className="flex flex-wrap gap-2">
           {stationsByDistance(station.lat, station.lng)
             .filter((s) => s.station.slug !== slug)

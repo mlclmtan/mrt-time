@@ -2,7 +2,7 @@
  * Health telemetry: client error logging, breadcrumb ring buffer for unclean exits,
  * and main-thread jank tracking.
  */
-import { cleanRoute } from "./events";
+import { cleanRoute } from "./event-names";
 import { randomId, deviceId, sessionId, isStandalone, send, readConsent } from "./client";
 
 export const BREADCRUMB_KEY = "mrt_breadcrumbs";

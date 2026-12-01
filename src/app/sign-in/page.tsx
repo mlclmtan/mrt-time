@@ -9,7 +9,7 @@ export default async function SignInPage() {
   return (
     <div className="mx-auto max-w-sm space-y-5 pt-10">
       <h1 className="text-3xl font-bold">{t("signIn.title")}</h1>
-      <p className="text-sm text-muted">{t("signIn.only")}</p>
+      <p className="text-[17px] text-muted">{t("signIn.only")}</p>
       <SignInButtons />
     </div>
   );

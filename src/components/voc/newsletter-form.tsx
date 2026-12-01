@@ -16,7 +16,7 @@ function TelegramLink() {
       href={TELEGRAM}
       target="_blank"
       rel="noopener"
-      className="inline-flex min-h-[44px] items-center text-sm font-semibold text-accent underline"
+      className="inline-flex min-h-[44px] items-center text-[15px] font-semibold text-accent underline"
       onClick={() => track("outbound_click", { domain: "t.me", link_type: "telegram" })}
     >
       {t("newsletter.telegram")}
@@ -46,22 +46,22 @@ export function NewsletterForm({ source = "landing" }: { source?: string }) {
   if (state === "done" || state === "check")
     return (
       <div className="space-y-2">
-        <p className="text-go">{t(state === "check" ? "newsletter.check" : "newsletter.done")}</p>
+        <p className="text-[17px] text-go">{t(state === "check" ? "newsletter.check" : "newsletter.done")}</p>
         <TelegramLink />
       </div>
     );
   return (
     <form onSubmit={submit} className="space-y-2">
       <div className="flex gap-2">
-        <input type="email" required className="field" placeholder={t("newsletter.email")} aria-label={t("newsletter.email")} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" data-clarity-mask="True" />
-        <button className="btn btn-primary shrink-0" disabled={!consent || state === "busy"}>
+        <input type="email" required className="field text-[17px]" placeholder={t("newsletter.email")} aria-label={t("newsletter.email")} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" data-clarity-mask="True" />
+        <button className="btn btn-primary shrink-0 text-[15px]" disabled={!consent || state === "busy"}>
           {t("newsletter.cta")}
         </button>
       </div>
-      <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-xs text-muted">
+      <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-[13px] text-muted">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="h-6 w-6 shrink-0 cursor-pointer rounded border-line accent-led" /> {t("newsletter.consent")}
       </label>
-      {state === "error" && <p className="text-sm text-bad">{t("reading.error")}</p>}
+      {state === "error" && <p className="text-[15px] text-bad">{t("reading.error")}</p>}
       <TelegramLink />
     </form>
   );

@@ -53,31 +53,31 @@ export function NpsPrompt() {
     <div role="dialog" aria-labelledby="nps-q" className="fixed inset-x-0 bottom-14 z-40 p-3">
       <div className="panel rise mx-auto max-w-md space-y-3 p-4">
         {done ? (
-          <p className="text-go">{t("nps.thanks")}</p>
+          <p className="text-[17px] text-go">{t("nps.thanks")}</p>
         ) : (
           <>
-            <p id="nps-q" className="text-sm font-semibold">
+            <p id="nps-q" className="text-[17px] font-semibold">
               {t("nps.question")}
             </p>
             <div className="flex flex-wrap gap-1.5">
               {Array.from({ length: 11 }, (_, n) => (
-                <button key={n} type="button" onClick={() => setScore(n)} aria-pressed={score === n} className={`inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-md border text-xs ${score === n ? "border-led bg-led text-black" : "border-line"}`}>
+                <button key={n} type="button" onClick={() => setScore(n)} aria-pressed={score === n} className={`inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-md border text-[13px] ${score === n ? "border-led bg-led text-black" : "border-line"}`}>
                   {n}
                 </button>
               ))}
             </div>
-            <div className="flex justify-between text-xs text-muted">
+            <div className="flex justify-between text-[13px] text-muted">
               <span>{t("nps.low")}</span>
               <span>{t("nps.high")}</span>
             </div>
             {score != null && (
-              <input className="field text-sm" placeholder={t("nps.comment")} value={comment} maxLength={1000} onChange={(e) => setComment(e.target.value)} data-clarity-mask="True" />
+              <input className="field text-[17px]" placeholder={t("nps.comment")} value={comment} maxLength={1000} onChange={(e) => setComment(e.target.value)} data-clarity-mask="True" />
             )}
             <div className="flex gap-2">
-              <button type="button" className="btn btn-primary flex-1" disabled={score == null} onClick={() => void submit()}>
+              <button type="button" className="btn btn-primary flex-1 text-[17px]" disabled={score == null} onClick={() => void submit()}>
                 {t("feedback.send")}
               </button>
-              <button type="button" className="btn btn-secondary" onClick={close}>
+              <button type="button" className="btn btn-secondary text-[15px]" onClick={close}>
                 {t("install.dismiss")}
               </button>
             </div>
